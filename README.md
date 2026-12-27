@@ -4,7 +4,7 @@ A local urban logistics simulator on the real road geography of Guwahati, Assam.
 
 **Geography and simulation.** Streets, water, buildings and cached driving routes come from OpenStreetMap-based sources. Facility identities, vehicles, orders, congestion, incidents, ETAs and service levels are simulated. The road model covers a fixed set of Guwahati corridors. It supports dispatch between those operating points.
 
-[Live Simulation](http://127.0.0.1:8018/) · [Network Analytics](http://127.0.0.1:8018/analytics.html) · [Recorded demo](docs/gridlock-demo.webm)
+[Live Simulation](https://gridlock-yjbo.onrender.com/) · [Network Analytics](https://gridlock-yjbo.onrender.com/analytics.html) · [Recorded demo](docs/gridlock-demo.webm)
 
 ## Inside the dispatch room
 
