@@ -1,0 +1,312 @@
+﻿<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GRIDLOCK — Guwahati Urban Logistics Simulation</title>
+  
+  
+  
+  
+  
+  
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .hud-shadow { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+    #city-canvas { cursor: grab; display: block; }
+    #city-canvas:active { cursor: grabbing; }
+  </style>
+<link rel="stylesheet" href="/vendor/stitch.css"><link rel="stylesheet" href="/vendor/app.css"><link rel="icon" href="/favicon.svg"></head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col bg-surface live" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared App Shell Header -->
+    <header class="h-12 shrink-0 bg-surface-container-lowest border-b border-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-lg z-30">
+      <div class="flex items-center gap-gutter-md">
+        <a href="/" class="flex items-center gap-gutter-sm text-on-surface hover:opacity-80 transition-opacity duration-state-change">
+          <img src="/gridlock-mark.png" alt="" width="28" height="28">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tracking-tight">GRIDLOCK</span>
+        </a>
+        <span class="h-4 w-px bg-outline-variant" aria-hidden="true"></span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">GUWAHATI · 26.14°N 91.73°E</span>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav aria-label="Primary" class="flex items-center h-full gap-gutter-xl">
+        <a href="/" aria-current="page" class="h-full inline-flex items-center gap-gutter-xs border-b-2 border-primary text-primary px-gutter-xs">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">⬡</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Live Simulation</span>
+        </a>
+        <a href="/analytics.html" class="h-full inline-flex items-center gap-gutter-xs border-b-2 border-transparent text-on-surface-variant hover:text-on-surface px-gutter-xs transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">▥</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Network Analytics</span>
+        </a>
+      </nav>
+
+      <!-- Global Simulation Status & Drawer Toggle -->
+      <div class="flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm bg-surface-container-low border border-outline-variant rounded px-gutter-sm py-gutter-xs">
+          <span id="scenario-dot" class="w-2 h-2 rounded-full bg-tertiary"></span>
+          <span id="header-scenario-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">—</span>
+        </div>
+        <div class="font-mono text-mono-sm text-on-surface tabular-nums bg-surface-container-low border border-outline-variant rounded px-gutter-sm py-gutter-xs" id="header-clock">—</div>
+        <button id="toggle-ops-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low transition-colors duration-state-change cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">◫</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Operations</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Map-First Workspace (80%+ Interactive City Canvas) -->
+    <main class="relative flex-1 min-h-[852px] overflow-hidden flex">
+
+      <!-- Interactive Isometric City Viewport -->
+      <div id="map-stage" class="relative flex-1 min-h-[852px] bg-surface overflow-hidden">
+        <div id="geo-map" aria-label="Guwahati road map"></div><div id="source-note">OSM geography · Simulated operations</div>
+
+        <!-- TOP-LEFT: Compact Floating Metrics Strip -->
+        <section aria-label="Live simulation metrics" class="absolute top-gutter-lg left-gutter-lg z-20 flex items-stretch bg-surface-container-lowest border border-outline-variant rounded-md hud-shadow divide-x divide-outline-variant">
+          <div class="px-gutter-lg py-gutter-sm flex flex-col gap-gutter-xs min-w-[118px]">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Active Orders</span>
+            <div class="flex items-baseline gap-gutter-xs">
+              <span id="metric-orders" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">—</span>
+              <span id="metric-orders-delta" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-tertiary tabular-nums">—</span>
+            </div>
+          </div>
+          <div class="px-gutter-lg py-gutter-sm flex flex-col gap-gutter-xs min-w-[126px]">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Available Riders</span>
+            <div class="flex items-baseline gap-gutter-xs">
+              <span id="metric-riders" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">—</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" id="fleet-count">—</span>
+            </div>
+          </div>
+          <div class="px-gutter-lg py-gutter-sm flex flex-col gap-gutter-xs min-w-[122px]">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Avg Delivery</span>
+            <div class="flex items-baseline gap-gutter-xs">
+              <span id="metric-eta" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">—</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">min</span>
+            </div>
+          </div>
+          <div class="px-gutter-lg py-gutter-sm flex flex-col gap-gutter-xs min-w-[124px]">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">On-Time Rate</span>
+            <div class="flex items-baseline gap-gutter-xs">
+              <span id="metric-ontime" data-design-text-token="headline-md" class="font-headline text-headline-md text-success tabular-nums">—</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="scenario-picker" aria-label="Simulation scenarios" class="absolute top-[88px] left-gutter-lg hud-shadow">
+          <button id="scenario-trigger" type="button" aria-controls="scenario-options" aria-expanded="false">
+            <span class="scenario-caption">Scenario</span>
+            <span id="scenario-current">Baseline</span>
+            <span class="scenario-chevron" aria-hidden="true"></span>
+          </button>
+          <div id="scenario-options" inert>
+            <div class="scenario-clip">
+              <div class="scenario-list" role="group" aria-label="Choose a scenario">
+                <button type="button" data-scenario="baseline" aria-pressed="true">Baseline</button>
+                <button type="button" data-scenario="dinner-rush" aria-pressed="false">Dinner rush</button>
+                <button type="button" data-scenario="road-closure" aria-pressed="false">Road closure</button>
+                <button type="button" data-scenario="monsoon" aria-pressed="false">Monsoon</button>
+                <button type="button" data-scenario="rider-shortage" aria-pressed="false">Rider shortage</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- INTERACTIVE INSPECTION PANEL (Rider or Merchant) -->
+        <article id="inspection-panel" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="hidden absolute top-[140px] left-gutter-lg z-20 bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg hud-shadow w-80 flex flex-col gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <div class="flex items-center gap-gutter-xs mb-gutter-xs">
+                <span id="inspect-type-tag" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">RIDER · RDR-19</span>
+                <span id="inspect-status-tag" data-design-text-token="label-sm" class="font-label text-label-sm text-success">On Schedule</span>
+              </div>
+              <h3 id="inspect-title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Bikram Das</h3>
+              <p id="inspect-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">GS Road → Beltola · 1.8 km remaining</p>
+            </div>
+            <button id="close-inspect-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close inspection panel" class="inline-flex items-center justify-center w-7 h-7 rounded bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">×</span>
+            </button>
+          </header>
+
+          <div class="grid grid-cols-2 gap-gutter-sm bg-surface-container-low rounded p-gutter-md border border-outline-variant">
+            <div>
+              <span id="inspect-k1-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Current Speed</span>
+              <span id="inspect-k1-val" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">28 km/h</span>
+            </div>
+            <div>
+              <span id="inspect-k2-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Active Load</span>
+              <span id="inspect-k2-val" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">2 Orders</span>
+            </div>
+            <div>
+              <span id="inspect-k3-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Route ETA</span>
+              <span id="inspect-k3-val" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">06m 40s</span>
+            </div>
+            <div>
+              <span id="inspect-k4-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Corridor</span>
+              <span id="inspect-k4-val" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">Zoo Rd</span>
+            </div>
+          </div>
+
+          <p id="inspect-notes" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+            Carrying ORD-4821 (Khorika Kitchen) and ORD-4825. Bypassing Ganeshguri signal via elevated flyover.
+          </p>
+
+          <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+            <button id="inspect-action-secondary" type="button" class="px-gutter-md py-gutter-xs rounded border border-outline-variant text-on-surface hover:bg-surface-container-low cursor-pointer">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Center Camera</span>
+            </button>
+            
+          </footer>
+        </article>
+
+        <!-- BOTTOM-LEFT: Layer Controls, Camera Presets & Zoom -->
+        <section aria-label="Map layers and camera controls" class="absolute bottom-gutter-lg left-gutter-lg z-20 flex flex-col gap-gutter-sm">
+          <!-- Layer Toggles -->
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm hud-shadow flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant px-gutter-xs">Layers</span>
+            <div class="flex flex-wrap gap-gutter-xs max-w-[230px]">
+              <button type="button" data-layer="routes" class="layer-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-on-primary"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Paths</span>
+              </button>
+              <button type="button" data-layer="congestion" class="layer-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Traffic</span>
+              </button>
+              <button type="button" data-layer="landmarks" class="layer-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Nodes</span>
+              </button>
+              <button type="button" data-layer="labels" class="layer-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-surface-container-low text-on-surface border border-outline-variant cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-outline"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Labels</span>
+              </button>
+            </div>
+            <div class="map-lighting">
+              <div role="group" aria-label="Map lighting">
+                <span>Lighting</span>
+                <button type="button" data-lighting="auto" aria-pressed="true" title="Follow daylight in Guwahati" disabled>Auto</button>
+                <button type="button" data-lighting="day" aria-pressed="false" disabled>Day</button>
+                <button type="button" data-lighting="night" aria-pressed="false" disabled>Night</button>
+              </div>
+              <small>Guwahati <span id="map-local-time">—</span></small>
+            </div>
+          </div>
+
+          <!-- Camera & Zoom Bar -->
+          <div class="flex items-center gap-gutter-xs bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xs hud-shadow">
+            <button type="button" data-cam="iso" class="cam-btn px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">City</span>
+            </button>
+            <button type="button" data-cam="river" class="cam-btn px-gutter-sm py-gutter-xs rounded bg-surface-container-low text-on-surface hover:bg-surface-container cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">River</span>
+            </button>
+            <button type="button" data-cam="flyover" class="cam-btn px-gutter-sm py-gutter-xs rounded bg-surface-container-low text-on-surface hover:bg-surface-container cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Flyover</span>
+            </button>
+            <span class="w-px h-4 bg-outline-variant mx-gutter-xs" aria-hidden="true"></span>
+            <button id="zoom-out-btn" type="button" aria-label="Zoom out" class="w-7 h-7 inline-flex items-center justify-center rounded hover:bg-surface-container-low text-on-surface cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">−</span>
+            </button>
+            <span id="zoom-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums w-10 text-center">100%</span>
+            <button id="zoom-in-btn" type="button" aria-label="Zoom in" class="w-7 h-7 inline-flex items-center justify-center rounded hover:bg-surface-container-low text-on-surface cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">+</span>
+            </button>
+          </div>
+        </section>
+
+        <section id="dispatch-dock" aria-label="Dispatch progress and simulation settings" class="absolute bottom-gutter-lg left-1/2 -translate-x-1/2 z-20 bg-surface-container-lowest border border-outline-variant rounded-md px-gutter-lg py-gutter-sm hud-shadow flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-xs">
+            <button id="reset-sim-btn" type="button" aria-label="Reset simulation" class="w-8 h-8 inline-flex items-center justify-center rounded bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container cursor-pointer transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">↺</span>
+            </button>
+          </div>
+
+          <div class="flex-1 flex flex-col gap-gutter-xs">
+            <label for="delivery-progress" class="flex justify-between gap-gutter-sm font-label text-label-sm">
+              Delivered <span id="delivery-total" class="font-mono tabular-nums">—</span>
+            </label>
+            <progress id="delivery-progress" class="w-full h-1.5 accent-primary"></progress>
+          </div>
+
+          <div class="flex items-center gap-gutter-xs border-l border-outline-variant pl-gutter-md">
+            <button type="button" data-speed="1" class="speed-btn px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-mono text-mono-sm cursor-pointer">1x</button>
+            <button type="button" data-speed="2" class="speed-btn px-gutter-sm py-gutter-xs rounded bg-surface-container-low text-on-surface hover:bg-surface-container font-mono text-mono-sm cursor-pointer">2x</button>
+            <button type="button" data-speed="5" class="speed-btn px-gutter-sm py-gutter-xs rounded bg-surface-container-low text-on-surface hover:bg-surface-container font-mono text-mono-sm cursor-pointer">5x</button>
+          </div>
+        </section>
+
+        <!-- Subtle Map Legend (Bottom-Right of Map Stage) -->
+        <div class="absolute bottom-gutter-lg right-gutter-lg z-10 bg-surface-container-lowest border border-outline-variant rounded-md px-gutter-md py-gutter-sm hud-shadow flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Rider</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="w-2.5 h-2.5 rounded-xs bg-tertiary"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Hub / Kitchen</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="w-2.5 h-2.5 rounded-full bg-error"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Congestion</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPANDABLE RIGHT-SIDE OPERATIONS PANEL -->
+      <div id="ops-drawer">
+        <button type="button" id="ops-edge" aria-controls="operations-panel" aria-expanded="true" aria-label="Collapse operations feed" title="Click to collapse · Drag to change width"></button>
+      <aside id="operations-panel" aria-label="Live operations feed" class="bg-surface-container-lowest border-l border-outline-variant flex flex-col">
+        <div id="ops-top-grip" role="separator" tabindex="0" aria-label="Operations feed height" aria-controls="operations-panel" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" title="Drag up or down to resize"></div>
+        <div class="px-gutter-lg py-gutter-md border-b border-outline-variant flex items-center justify-between">
+          <div>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Operations Feed</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Click any item to inspect on map</p>
+          </div>
+          <span id="ops-live-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary bg-surface-container-low border border-outline-variant rounded px-gutter-sm py-gutter-xs tabular-nums">LIVE</span>
+        </div>
+
+        <!-- Tabs Component -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex-1 flex flex-col min-h-0">
+          <div role="tablist" aria-label="Operations sections" class="flex items-center border-b border-outline-variant bg-surface-container-low px-gutter-lg gap-gutter-lg">
+            <button role="tab" id="tab-orders" aria-selected="true" aria-controls="panel-orders" tabindex="0" class="ops-tab py-gutter-md border-b-2 border-primary text-primary cursor-pointer focus-visible:outline-none">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Orders</span>
+            </button>
+            <button role="tab" id="tab-riders" aria-selected="false" aria-controls="panel-riders" tabindex="0" class="ops-tab py-gutter-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface cursor-pointer focus-visible:outline-none">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Riders</span>
+            </button>
+            <button role="tab" id="tab-incidents" aria-selected="false" aria-controls="panel-incidents" tabindex="0" class="ops-tab py-gutter-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface cursor-pointer focus-visible:outline-none">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Incidents</span>
+            </button>
+          </div>
+
+          <!-- Orders Panel -->
+          <div role="tabpanel" id="panel-orders" aria-labelledby="tab-orders" class="flex-1 overflow-y-auto divide-y divide-outline-variant"></div>
+
+          <!-- Riders Panel -->
+          <div role="tabpanel" id="panel-riders" aria-labelledby="tab-riders" hidden="" class="flex-1 overflow-y-auto divide-y divide-outline-variant"></div>
+
+          <!-- Incidents Panel -->
+          <div role="tabpanel" id="panel-incidents" aria-labelledby="tab-incidents" hidden="" class="flex-1 overflow-y-auto divide-y divide-outline-variant"></div>
+        </div>
+      </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Isometric Guwahati Simulation Engine -->
+  
+
+
+<div id="notice" role="status" hidden=""></div><script type="module" src="/vendor/app.js"></script></body></html>

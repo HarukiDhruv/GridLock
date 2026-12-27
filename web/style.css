@@ -1,0 +1,183 @@
+﻿@import "@fontsource/alata/latin-400.css";
+@import "@fontsource/instrument-sans/latin-400.css";
+@import "@fontsource/instrument-sans/latin-500.css";
+@import "@fontsource/instrument-sans/latin-600.css";
+@import "@fontsource/source-code-pro/latin-500.css";
+:root{color-scheme:dark}body{background:#0b0b0c}body>.live{height:100dvh;min-height:0}.live main,.live #map-stage{min-height:0}.live #geo-map{position:absolute;inset:0}.live #dispatch-dock{bottom:16px;width:340px;max-width:calc(100% - 16px)}.live #operations-panel{min-height:0;overflow:hidden}.live [role=tabpanel]{overflow:auto}.live [role=tablist]{flex-shrink:0}.live .entry{width:100%;display:block;text-align:left;padding:12px 16px;border-bottom:1px solid #26262a}.entry:hover,.entry.chosen{background:#202025}.entry .top,.corridor{display:flex;justify-content:space-between;align-items:center}.entry .top{color:#ff7a1a;font:12px "Source Code Pro",monospace}.entry .top span{color:#34d399}.entry strong{display:block;font-size:13px;margin:3px 0}.entry small,.quiet{color:#a1a1aa;font-size:12px}.quiet{padding:16px}.maplibregl-ctrl-attrib{background:#111113dc!important;color:#bbb!important;font:9px sans-serif}.maplibregl-ctrl-attrib a,.maplibregl-ctrl-attrib a:hover{color:#ccc!important}.maplibregl-ctrl-top-right{top:auto;bottom:0}.place{pointer-events:none;color:#ccc9c6;font:500 11px "Instrument Sans",sans-serif;text-shadow:0 1px 3px #080808,1px 0 2px black}.river{font:italic 15px Georgia;color:#77a3bf}#source-note{position:absolute;right:12px;top:12px;padding:4px 8px;background:#111113dc;color:#bbb;border-radius:4px;font:10px "Source Code Pro",monospace;pointer-events:none}#notice{position:fixed;z-index:60;bottom:84px;left:16px;max-width:85vw;padding:9px 14px;background:#331f12;color:#ffd8bf;border:1px solid #684023;border-radius:4px;font-size:13px}#comparison{padding:24px;background:#111113;border:1px solid #26262a;border-radius:8px}#comparison h2{font:18px Alata}#comparison p{font-size:12px;color:#a1a1aa}.analytics table{width:100%;font-size:13px}.analytics td,.analytics th{padding:12px 16px;text-align:left;border-bottom:1px solid #26262a}.analytics td:last-child{text-align:right}.analytics #heat .grid-cols-2{grid-template-columns:repeat(3,minmax(0,1fr))}.zone{padding:10px;background:color-mix(in srgb,#ff7a1a calc(var(--heat)*84%),#1e1e22);color:white;border-radius:5px;display:grid;gap:4px}.zone strong{font-size:12px}.zone span,.zone small{font:11px "Source Code Pro",monospace}.zone[style="--heat:1"]{color:#130900}.corridor{flex-wrap:wrap;margin:10px 0;gap:5px;font-size:13px}.corridor progress{width:100%;height:7px;accent-color:#ff7a1a}.analytics #throughput svg text{font:10px "Source Code Pro",monospace;fill:#a1a1aa}.active-control{background:#ff7a1a!important;color:#1a0800!important}.inactive-control{background:#17171a!important;color:#ddd!important}.material-symbols-outlined{font-family:Arial,sans-serif}.analytics{min-height:100vh!important}.analytics section{min-width:0}.analytics .overflow-hidden:has(table){overflow:auto}.live .maplibregl-canvas{outline:none}
+@media(max-width:1350px){.live section[aria-label="Map layers and camera controls"]{bottom:77px}.live #map-stage>div.absolute.bottom-gutter-lg{bottom:77px}#source-note{top:auto;bottom:4px;left:8px;right:auto;font-size:9px}}
+@media(max-width:980px){body>div>header>div:first-child>span{display:none}.live section[aria-label="Live simulation metrics"]>div{min-width:0;padding:7px 12px}.live section[aria-label="Simulation scenarios"]{top:80px;right:12px}.live section[aria-label="Simulation scenarios"] button{padding:4px 7px}.analytics .grid-cols-12{display:flex;flex-direction:column}.analytics .grid-cols-4{grid-template-columns:1fr 1fr}.live #map-stage>div.absolute.bottom-gutter-lg{display:none}}
+@media(max-width:720px){body>div>header{padding:0 8px;gap:4px}body>div>header nav{gap:8px}body>div>header>div:last-child>div{display:none}.live #dispatch-dock{padding:6px;gap:8px}.live section[aria-label="Live simulation metrics"]{left:8px;right:8px;top:8px;justify-content:space-between}.live section[aria-label="Live simulation metrics"]>div{padding:6px}.live section[aria-label="Simulation scenarios"]{top:68px;left:8px}.live #inspection-panel{top:160px;left:8px;width:min(310px,90%)}.analytics main{padding:16px}.analytics #heat .grid-cols-2{grid-template-columns:1fr 1fr}.live #source-note{bottom:60px}.live section[aria-label="Map layers and camera controls"]{left:8px}.live .maplibregl-ctrl-attrib{font-size:8px}}
+.corridor progress{appearance:none;border:0;border-radius:8px;overflow:hidden}.corridor progress::-webkit-progress-bar{background:#252529}.corridor progress::-webkit-progress-value{background:#ff7a1a;border-radius:8px}.corridor progress::-moz-progress-bar{background:#ff7a1a}#efficiency header+div{gap:8px}#heat .zone{background:color-mix(in srgb,#ff7a1a calc(var(--heat)*var(--heat)*95%),#1e1e22)}.live #operations-panel>div:has([role=tabpanel]){overflow:hidden}.live #operations-panel [role=tabpanel]{min-height:0}
+@media(max-width:720px){
+ .live>header,.analytics>header{height:84px;display:grid;grid-template-columns:1fr auto;grid-template-rows:44px 40px;gap:0 8px;padding:0 12px}
+ .live>header>nav,.analytics>header>nav{grid-column:1/-1;grid-row:2;justify-content:center;gap:24px}
+ .live>header>div:last-child,.analytics>header>div:last-child{grid-column:2;grid-row:1}
+ .live>header>div:last-child>#header-clock,.analytics>header>div:last-child>#header-clock{display:block;font-size:10px}
+ .live #map-stage{min-width:0}
+}
+
+#ops-drawer {
+  --feed-width: 288px;
+  position: relative;
+  z-index: 25;
+  flex: none;
+  align-self: flex-end;
+  width: min(var(--feed-width), 50%);
+  height: min(var(--feed-height, 100%), 100%);
+}
+#ops-drawer.is-short { position: absolute; right: 0; bottom: 0; }
+#ops-drawer.is-collapsed { width: 0; }
+#operations-panel { width: 100%; height: 100%; }
+#operations-panel[hidden] { display: none; }
+#ops-edge, #ops-top-grip { touch-action: none; user-select: none; }
+#ops-edge {
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #52525b;
+  border-right: 0;
+  border-radius: 7px 0 0 7px;
+  background: #17171a;
+  color: #a1a1aa;
+  cursor: ew-resize;
+}
+#ops-edge::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.is-collapsed #ops-edge::after { transform: rotate(-135deg); }
+#ops-top-grip {
+  flex: none;
+  height: 14px;
+  display: grid;
+  place-items: center;
+  color: #707078;
+  cursor: ns-resize;
+}
+#ops-top-grip::after {
+  content: "";
+  width: 36px;
+  height: 3px;
+  border-radius: 3px;
+  background: currentColor;
+}
+#ops-edge:is(:hover, :focus-visible), #ops-top-grip:is(:hover, :focus-visible) { color: #ff7a1a; }
+#ops-edge:focus-visible, #ops-top-grip:focus-visible { outline: 2px solid #ff7a1a; outline-offset: -2px; }
+@media (max-width: 980px) { #ops-drawer { --feed-width: 244px; } }
+@media (max-width: 720px) {
+  #ops-drawer { --feed-width: 285px; position: absolute; right: 0; bottom: 0; max-width: 82%; width: var(--feed-width); }
+}
+
+.live #map-stage .hud-shadow {
+  --glass-base: rgb(18 17 19 / 95%);
+  background: linear-gradient(135deg, rgb(255 144 63 / 14%), transparent 47%, rgb(255 164 90 / 5%)), var(--glass-base);
+  border: 1px solid rgb(255 204 165 / 22%);
+  border-radius: 15px;
+  box-shadow: inset 0 1px 0 rgb(255 241 226 / 12%), 0 6px 20px rgb(0 0 0 / 27%);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .live #map-stage .hud-shadow {
+    --glass-base: rgb(17 16 18 / 74%);
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
+    backdrop-filter: blur(18px) saturate(135%);
+  }
+}
+.live #map-stage .hud-shadow .text-on-surface-variant { color: #c1b8b1; }
+.live #map-stage [aria-label="Live simulation metrics"] > div { border-color: rgb(255 213 177 / 14%); }
+.live #map-stage :is(.layer-btn,.cam-btn,.speed-btn) { border-radius: 8px; }
+.live #map-stage :is(.layer-btn,.cam-btn,.speed-btn):is(.bg-primary,.active-control):not(.inactive-control) {
+  background: linear-gradient(160deg,#ffa75d,#ff842c 55%,#ee741a) !important;
+  color: #211106 !important;
+  box-shadow: inset 0 1px 0 rgb(255 233 204 / 45%);
+}
+.live #map-stage :is(.layer-btn,.cam-btn,.speed-btn):is(.bg-surface-container-low,.inactive-control):not(.active-control) {
+  background: rgb(255 237 221 / 7%) !important;
+  color: #e1d9d3 !important;
+}
+.live #scenario-picker {
+  z-index: 24;
+  right: auto;
+  width: 202px;
+  max-width: calc(100% - 16px);
+  overflow: hidden;
+}
+.live #scenario-trigger {
+  display: flex;
+  width: 100%;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.scenario-caption { font-size: 12px; color: #c8bbb0; }
+#scenario-current { margin-left: auto; color: #ffc18c; font-size: 13px; font-weight: 600; }
+.scenario-chevron {
+  width: 7px;
+  height: 7px;
+  margin: -3px 2px 0 3px;
+  border: solid #f3ab74;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  transition: transform 180ms ease;
+}
+#scenario-trigger[aria-expanded="true"] .scenario-chevron { transform: translateY(3px) rotate(225deg); }
+#scenario-options {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 180ms ease, opacity 150ms ease;
+}
+#scenario-options[inert] { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+.scenario-clip { min-height: 0; overflow: hidden; }
+.scenario-list { display: grid; gap: 2px; margin: 0 6px; padding: 5px 0 6px; border-top: 1px solid rgb(255 207 164 / 16%); }
+.live #scenario-options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: left;
+  color: #ece6df;
+  cursor: pointer;
+}
+#scenario-options button:hover { background: rgb(255 237 220 / 9%); }
+.live #scenario-options button[aria-pressed="true"] { background: rgb(248 130 43 / 16%); color: #ffc18c; }
+#scenario-options button[aria-pressed="true"]::after { content: "✓"; }
+#scenario-picker button:focus-visible { outline: 2px solid #ffa35e; outline-offset: -3px; }
+@media (pointer: coarse) {
+  .live #scenario-trigger, .live #scenario-options button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #scenario-options, .scenario-chevron { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .live #map-stage .hud-shadow { --glass-base: #171517; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+#geo-map .place {
+  color: var(--place-color);
+  text-shadow: 0 1px 2px var(--place-halo), 0 0 3px var(--place-halo), 1px 0 var(--place-halo);
+}
+#geo-map .place.river { color: var(--river-color); }
+.map-lighting { border-top: 1px solid rgb(255 213 177 / 15%); margin-top: 3px; padding: 6px 2px 1px; }
+.map-lighting [role="group"], .map-lighting small { display: flex; align-items: center; gap: 3px; }
+.map-lighting [role="group"] > span { flex: 1; color: #ded5ce; font-size: 12px; }
+.map-lighting button { padding: 4px 8px; border-radius: 7px; color: #e6ded6; font-size: 12px; }
+.map-lighting button:hover { background: rgb(255 237 220 / 9%); }
+.map-lighting button[aria-pressed="true"] { color: #ffc394; background: rgb(246 132 50 / 20%); }
+.map-lighting button:focus-visible { outline: 2px solid #ffa35e; }
+.map-lighting small { justify-content: space-between; margin-top: 4px; color: #c9bfb6; font-size: 11px; }
+#map-local-time { font-variant-numeric: tabular-nums; }

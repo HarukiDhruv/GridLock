@@ -1,0 +1,626 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GRIDLOCK — Guwahati Network Analytics</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FF7A1A',
+        'on-primary': '#1A0800',
+        'primary-container': '#3B1A06',
+        'on-primary-container': '#FFD8BF',
+        'secondary': '#FFB04D',
+        'on-secondary': '#261400',
+        'secondary-container': '#332008',
+        'on-secondary-container': '#FFE0B2',
+        'tertiary': '#34D399',
+        'on-tertiary': '#00291B',
+        'tertiary-container': '#0A2E22',
+        'on-tertiary-container': '#A7F3D0',
+        'success': '#34D399',
+        'on-success': '#00291B',
+        'warning': '#FFB04D',
+        'on-warning': '#261400',
+        'error': '#F87171',
+        'on-error': '#2A0505',
+        'error-container': '#3B0D0D',
+        'on-error-container': '#FECACA',
+        'background': '#0B0B0C',
+        'on-background': '#F4F4F5',
+        'surface': '#0B0B0C',
+        'surface-dim': '#070708',
+        'surface-bright': '#34343B',
+        'surface-container-lowest': '#111113',
+        'surface-container-low': '#17171A',
+        'surface-container': '#1E1E22',
+        'surface-container-high': '#252529',
+        'surface-container-highest': '#2D2D33',
+        'on-surface': '#F4F4F5',
+        'surface-variant': '#26262A',
+        'on-surface-variant': '#A1A1AA',
+        'outline': '#52525B',
+        'outline-variant': '#26262A',
+        'inverse-surface': '#F4F4F5',
+        'inverse-on-surface': '#111113',
+        'inverse-primary': '#9A3412',
+        'river-water': '#122B38',
+        'river-depth': '#0B1D26',
+        'terrain-hill': '#18241E',
+        'terrain-park': '#1E2E26',
+        'road-asphalt': '#1E2024',
+        'road-flyover': '#2A2D33',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-enter': '220ms',
+        'panel-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+        'panel-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'panel-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared App Shell Header (Identical Parity with Simulation) -->
+    <header class="h-12 shrink-0 bg-surface-container-lowest border-b border-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-lg z-30">
+      <div class="flex items-center gap-gutter-md">
+        <a href="../simulation/Simulation.html" class="flex items-center gap-gutter-sm text-on-surface hover:opacity-80 transition-opacity duration-state-change">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" stroke="#FF7A1A" stroke-width="1.75" fill="#111113"></path>
+            <path d="M12 22V12M12 12L21 7M12 12L3 7" stroke="#FF7A1A" stroke-width="1.5"></path>
+            <circle cx="12" cy="12" r="2.2" fill="#FF7A1A"></circle>
+          </svg>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tracking-tight">GRIDLOCK</span>
+        </a>
+        <span class="h-4 w-px bg-outline-variant" aria-hidden="true"></span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">GUWAHATI · 26.14°N 91.73°E</span>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav aria-label="Primary" class="flex items-center h-full gap-gutter-xl">
+        <a href="../simulation/Simulation.html" class="h-full inline-flex items-center gap-gutter-xs border-b-2 border-transparent text-on-surface-variant hover:text-on-surface px-gutter-xs transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">deployed_code</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Live Simulation</span>
+        </a>
+        <a href="Analytics.html" aria-current="page" class="h-full inline-flex items-center gap-gutter-xs border-b-2 border-primary text-primary px-gutter-xs">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">analytics</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Network Analytics</span>
+        </a>
+      </nav>
+
+      <!-- Global Simulation Status -->
+      <div class="flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm bg-surface-container-low border border-outline-variant rounded px-gutter-sm py-gutter-xs">
+          <span class="w-2 h-2 rounded-full bg-tertiary"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Baseline Flow</span>
+        </div>
+        <div class="font-mono text-mono-sm text-on-surface tabular-nums bg-surface-container-low border border-outline-variant rounded px-gutter-sm py-gutter-xs">
+          19:42:08 IST
+        </div>
+        <a href="../simulation/Simulation.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">map</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Open Map</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Analytics Content -->
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- Page Header & Scenario Filter -->
+      <div class="flex flex-wrap items-end justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Network Analytics · Guwahati</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            Delivery performance, spatial demand density, corridor route efficiency, and historical simulation telemetry.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div class="inline-flex items-center bg-surface-container-lowest border border-outline-variant rounded p-gutter-xs gap-gutter-xs">
+            <button type="button" data-range="24h" class="range-btn px-gutter-md py-gutter-xs rounded bg-primary text-on-primary cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Last 24h</span>
+            </button>
+            <button type="button" data-range="rush" class="range-btn px-gutter-md py-gutter-xs rounded bg-surface-container-low text-on-surface hover:bg-surface-container cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Dinner Rush</span>
+            </button>
+            <button type="button" data-range="monsoon" class="range-btn px-gutter-md py-gutter-xs rounded bg-surface-container-low text-on-surface hover:bg-surface-container cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Monsoon</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top KPI Summary Row (4 Equal-Height Cards) -->
+      <section aria-label="Key performance indicators" class="grid grid-cols-4 gap-gutter-lg items-stretch">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Total Dispatches</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">+11.4%</span>
+          </div>
+          <div class="flex items-end justify-between gap-gutter-md">
+            <span id="kpi-dispatches" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">4,812</span>
+            <svg width="76" height="28" viewBox="0 0 76 28" fill="none" aria-hidden="true">
+              <path d="M2 24 C14 22, 20 14, 30 16 C40 18, 46 8, 56 10 C64 11, 68 4, 74 3" stroke="#FF7A1A" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Across 8 Guwahati sectors</span>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">On-Time SLA Rate</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">Target 92%</span>
+          </div>
+          <span id="kpi-sla" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">94.2%</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Mean delivery 18.4 min</span>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Route Efficiency</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">1.14x detour</span>
+          </div>
+          <span id="kpi-efficiency" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">87.6%</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Flyover bypass saved 4.1m/trip</span>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Active Bottlenecks</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">Peak Load</span>
+          </div>
+          <span id="kpi-bottlenecks" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">3</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Ganeshguri · Fancy · Six Mile</span>
+        </article>
+      </section>
+
+      <!-- Row 2: Delivery Performance Chart (7 cols) + Demand Heatmap (5 cols) -->
+      <div class="grid grid-cols-12 gap-gutter-lg items-stretch">
+
+        <!-- Delivery Performance Chart -->
+        <section class="col-span-7 bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex items-start justify-between gap-gutter-md">
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Delivery Performance &amp; Hourly Throughput</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Hourly dispatch volume &amp; SLA trend from 06:00 to 23:00 IST</p>
+            </div>
+            <div class="flex items-center gap-gutter-md">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Orders/hr</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="w-2.5 h-0.5 bg-tertiary"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">On-Time %</span>
+              </div>
+            </div>
+          </header>
+
+          <div class="w-full">
+            <svg viewBox="0 0 680 230" class="w-full h-auto" role="img" aria-label="Hourly delivery volume and on-time percentage chart">
+              <defs>
+                <linearGradient id="orangeArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FF7A1A" stop-opacity="0.34"></stop>
+                  <stop offset="100%" stop-color="#FF7A1A" stop-opacity="0.01"></stop>
+                </linearGradient>
+              </defs>
+
+              <!-- Horizontal gridlines -->
+              <line x1="40" y1="30" x2="660" y2="30" stroke="#26262A" stroke-width="1"></line>
+              <line x1="40" y1="80" x2="660" y2="80" stroke="#26262A" stroke-width="1"></line>
+              <line x1="40" y1="130" x2="660" y2="130" stroke="#26262A" stroke-width="1"></line>
+              <line x1="40" y1="180" x2="660" y2="180" stroke="#3F3F46" stroke-width="1"></line>
+
+              <!-- Y-axis labels -->
+              <text x="32" y="34" text-anchor="end" font-family="Source Code Pro" font-size="10" fill="#A1A1AA">400</text>
+              <text x="32" y="84" text-anchor="end" font-family="Source Code Pro" font-size="10" fill="#A1A1AA">300</text>
+              <text x="32" y="134" text-anchor="end" font-family="Source Code Pro" font-size="10" fill="#A1A1AA">200</text>
+              <text x="32" y="184" text-anchor="end" font-family="Source Code Pro" font-size="10" fill="#A1A1AA">100</text>
+
+              <!-- Glowing Orange Area Fill -->
+              <path d="M62,162 C110,152 140,136 188,118 C228,102 246,66 266,64 C290,62 318,108 368,118 C412,126 446,72 504,40 C532,26 558,64 596,108 C618,134 630,142 640,146 L640,180 L62,180 Z" fill="url(#orangeArea)"></path>
+
+              <!-- Glowing Orange Primary Curve -->
+              <path d="M62,162 C110,152 140,136 188,118 C228,102 246,66 266,64 C290,62 318,108 368,118 C412,126 446,72 504,40 C532,26 558,64 596,108 C618,134 630,142 640,146" fill="none" stroke="#FF7A1A" stroke-width="3" stroke-linecap="round"></path>
+
+              <!-- On-Time SLA % Secondary Line -->
+              <polyline fill="none" stroke="#34D399" stroke-width="1.8" stroke-dasharray="4 3" points="62,42 96,44 130,46 164,45 198,48 232,52 266,64 300,60 334,48 368,46 402,49 436,56 470,70 504,78 538,74 572,62 606,50 640,44"></polyline>
+
+              <!-- Peak Highlight Node & Floating Callout -->
+              <line x1="504" y1="40" x2="504" y2="180" stroke="#FF7A1A" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"></line>
+              <circle cx="504" cy="40" r="8" fill="#FF7A1A" opacity="0.22"></circle>
+              <circle cx="504" cy="40" r="4" fill="#FF7A1A" stroke="#111113" stroke-width="1.5"></circle>
+
+              <g transform="translate(520, 44)">
+                <rect x="0" y="0" width="124" height="40" rx="6" fill="#17171A" stroke="#26262A"></rect>
+                <text x="10" y="16" font-family="Instrument Sans" font-size="11" font-weight="600" fill="#F4F4F5">Dinner Rush · 20:00</text>
+                <text x="10" y="31" font-family="Source Code Pro" font-size="11" fill="#FF7A1A">386 ord/hr</text>
+              </g>
+
+              <!-- X-axis labels -->
+              <text x="62" y="204" text-anchor="middle" font-family="Source Code Pro" font-size="10" fill="#A1A1AA">06:00</text>
+              <text x="164" y="204" text-anchor="middle" font-family="Source Code Pro" font-size="10" fill="#A1A1AA">09:00</text>
+              <text x="266" y="204" text-anchor="middle" font-family="Source Code Pro" font-size="10" fill="#A1A1AA">12:00</text>
+              <text x="368" y="204" text-anchor="middle" font-family="Source Code Pro" font-size="10" fill="#A1A1AA">15:00</text>
+              <text x="470" y="204" text-anchor="middle" font-family="Source Code Pro" font-size="10" fill="#A1A1AA">18:00</text>
+              <text x="572" y="204" text-anchor="middle" font-family="Source Code Pro" font-size="10" fill="#A1A1AA">21:00</text>
+              <text x="640" y="204" text-anchor="middle" font-family="Source Code Pro" font-size="10" fill="#A1A1AA">23:00</text>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Guwahati Demand Heatmap -->
+        <section class="col-span-5 bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex items-start justify-between gap-gutter-md">
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Guwahati Demand Heatmap</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Order density and rider supply ratio by sector</p>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">8 ZONES</span>
+          </header>
+
+          <div class="grid grid-cols-2 gap-gutter-sm flex-1">
+            <div class="bg-primary text-on-primary rounded p-gutter-md flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm">GS Road</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">HIGH</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums">1,140 ord</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">21.4m avg</span>
+              </div>
+            </div>
+
+            <div class="bg-primary-container border border-outline-variant rounded p-gutter-md flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-primary-container">Fancy Bazaar</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">HIGH</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-primary-container tabular-nums">890 ord</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary-container tabular-nums">22.8m avg</span>
+              </div>
+            </div>
+
+            <div class="bg-secondary-container border border-outline-variant rounded p-gutter-md flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-secondary-container">Zoo Road</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">MED</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-secondary-container tabular-nums">645 ord</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary-container tabular-nums">17.2m avg</span>
+              </div>
+            </div>
+
+            <div class="bg-secondary-container border border-outline-variant rounded p-gutter-md flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-secondary-container">Six Mile</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">MED</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-secondary-container tabular-nums">612 ord</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary-container tabular-nums">18.9m avg</span>
+              </div>
+            </div>
+
+            <div class="bg-surface-container border border-outline-variant rounded p-gutter-md flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Pan Bazaar</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-tertiary tabular-nums">FLOW</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">498 ord</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">14.6m avg</span>
+              </div>
+            </div>
+
+            <div class="bg-surface-container border border-outline-variant rounded p-gutter-md flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Beltola · Dispur</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-tertiary tabular-nums">FLOW</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">542 ord</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">15.8m avg</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md pt-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Low Demand</span>
+            <div class="flex-1 grid grid-cols-4 gap-gutter-xs h-2">
+              <span class="rounded-xs bg-surface-container"></span>
+              <span class="rounded-xs bg-secondary-container"></span>
+              <span class="rounded-xs bg-primary-container"></span>
+              <span class="rounded-xs bg-primary"></span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">High Demand</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Row 3: Route Efficiency (5 cols) + Operational Bottlenecks (7 cols) -->
+      <div class="grid grid-cols-12 gap-gutter-lg items-stretch">
+
+        <!-- Route Efficiency -->
+        <section class="col-span-5 bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+          <header>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Route Efficiency by Corridor</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Actual path distance vs. Euclidean optimum</p>
+          </header>
+
+          <div class="flex flex-col gap-gutter-lg">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-8 h-8 rounded bg-primary-container text-primary inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">alt_route</span>
+              </span>
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Elevated Flyovers (Ganeshguri / Six Mile)</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">92.4%</span>
+                </div>
+                <div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full bg-primary rounded-full" style="width: 92.4%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-8 h-8 rounded bg-primary-container text-primary inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">water</span>
+              </span>
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Brahmaputra Riverfront (MG Road)</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">88.1%</span>
+                </div>
+                <div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full bg-primary rounded-full" style="width: 88.1%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-8 h-8 rounded bg-primary-container text-primary inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">storefront</span>
+              </span>
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Commercial Core (Fancy Bazaar / Paltan)</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">74.5%</span>
+                </div>
+                <div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
+                  <div class="h-full bg-secondary rounded-full" style="width: 74.5%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Operational Bottlenecks Table -->
+        <section class="col-span-7 bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex items-center justify-between">
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Operational Bottlenecks</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Primary Guwahati intersections contributing to SLA delays</p>
+            </div>
+            <a href="../simulation/Simulation.html" class="px-gutter-md py-gutter-xs rounded border border-outline-variant text-on-surface hover:bg-surface-container-low">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Inspect on Map</span>
+            </a>
+          </header>
+
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="border border-outline-variant rounded overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low border-b border-outline-variant">
+                  <th scope="col" class="px-gutter-lg py-gutter-sm">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Choke Point</span>
+                  </th>
+                  <th scope="col" class="px-gutter-lg py-gutter-sm">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Cause</span>
+                  </th>
+                  <th scope="col" class="px-gutter-lg py-gutter-sm">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Avg Delay</span>
+                  </th>
+                  <th scope="col" class="px-gutter-lg py-gutter-sm text-right">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Impacted</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="hover:bg-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Ganeshguri Junction</span></td>
+                  <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Signal phase spillover</span></td>
+                  <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">+4.2 min</span></td>
+                  <td class="px-gutter-lg py-gutter-md text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">418 ord</span></td>
+                </tr>
+                <tr class="hover:bg-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Fancy Bazaar Curb</span></td>
+                  <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Commercial loading lane</span></td>
+                  <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-error tabular-nums">+5.8 min</span></td>
+                  <td class="px-gutter-lg py-gutter-md text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">312 ord</span></td>
+                </tr>
+                <tr class="hover:bg-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Six Mile Flyover Ramp</span></td>
+                  <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Merge bottleneck</span></td>
+                  <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">+3.1 min</span></td>
+                  <td class="px-gutter-lg py-gutter-md text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">264 ord</span></td>
+                </tr>
+                <tr class="hover:bg-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Saraighat Bridge Approach</span></td>
+                  <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Cross-river freight</span></td>
+                  <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">+2.4 min</span></td>
+                  <td class="px-gutter-lg py-gutter-md text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">148 ord</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Row 4: Historical Simulation Data -->
+      <section class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+        <header class="flex items-center justify-between">
+          <div>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Historical Simulation Runs</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Recorded scenario stress tests for Guwahati logistics network</p>
+          </div>
+        </header>
+
+        <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="border border-outline-variant rounded overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-container-low border-b border-outline-variant">
+                <th scope="col" class="px-gutter-lg py-gutter-md"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Run ID</span></th>
+                <th scope="col" class="px-gutter-lg py-gutter-md"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Scenario</span></th>
+                <th scope="col" class="px-gutter-lg py-gutter-md"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Orders Simulated</span></th>
+                <th scope="col" class="px-gutter-lg py-gutter-md"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Avg Delivery</span></th>
+                <th scope="col" class="px-gutter-lg py-gutter-md"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">On-Time SLA</span></th>
+                <th scope="col" class="px-gutter-lg py-gutter-md text-right"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Action</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant">
+              <tr class="hover:bg-surface-container-low">
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">RUN-042</span></td>
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Dinner Rush Stress (19:00–22:00)</span></td>
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">1,420</span></td>
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">24.6 min</span></td>
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">86.5%</span></td>
+                <td class="px-gutter-lg py-gutter-md text-right"><a href="../simulation/Simulation.html" class="font-label text-label-sm text-primary hover:underline">Replay Run</a></td>
+              </tr>
+              <tr class="hover:bg-surface-container-low">
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">RUN-041</span></td>
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Monsoon Squall (40mm/hr)</span></td>
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">1,180</span></td>
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">29.8 min</span></td>
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-error tabular-nums">78.4%</span></td>
+                <td class="px-gutter-lg py-gutter-md text-right"><a href="../simulation/Simulation.html" class="font-label text-label-sm text-primary hover:underline">Replay Run</a></td>
+              </tr>
+              <tr class="hover:bg-surface-container-low">
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">RUN-040</span></td>
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">GS Road Arterial Closure</span></td>
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">980</span></td>
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">27.2 min</span></td>
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">81.0%</span></td>
+                <td class="px-gutter-lg py-gutter-md text-right"><a href="../simulation/Simulation.html" class="font-label text-label-sm text-primary hover:underline">Replay Run</a></td>
+              </tr>
+              <tr class="hover:bg-surface-container-low">
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">RUN-039</span></td>
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Baseline Weekday (24h Full Cycle)</span></td>
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">4,812</span></td>
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">18.4 min</span></td>
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">94.2%</span></td>
+                <td class="px-gutter-lg py-gutter-md text-right"><a href="../simulation/Simulation.html" class="font-label text-label-sm text-primary hover:underline">Replay Run</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const presets = {
+        '24h': { dispatches: '4,812', sla: '94.2%', eff: '87.6%', bot: '3' },
+        'rush': { dispatches: '1,420', sla: '86.5%', eff: '79.2%', bot: '5' },
+        'monsoon': { dispatches: '1,180', sla: '78.4%', eff: '71.8%', bot: '7' }
+      };
+      document.querySelectorAll('.range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.range-btn').forEach(b => {
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('bg-surface-container-low', 'text-on-surface');
+          });
+          btn.classList.add('bg-primary', 'text-on-primary');
+          btn.classList.remove('bg-surface-container-low', 'text-on-surface');
+          const p = presets[btn.dataset.range];
+          document.getElementById('kpi-dispatches').textContent = p.dispatches;
+          document.getElementById('kpi-sla').textContent = p.sla;
+          document.getElementById('kpi-efficiency').textContent = p.eff;
+          document.getElementById('kpi-bottlenecks').textContent = p.bot;
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

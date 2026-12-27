@@ -1,0 +1,17 @@
+{
+  "dependencies": {
+    "@fontsource/alata": "6.0.0",
+    "@fontsource/instrument-sans": "6.0.0",
+    "@fontsource/source-code-pro": "6.0.0",
+    "@turf/along": "7.5.1",
+    "maplibre-gl": "6.23.1",
+    "@turf/distance": "7.5.1"
+  },
+  "scripts": {
+    "build": "tailwindcss -i stitch.css -o web/vendor/stitch.css --minify && vite build"
+  },
+  "devDependencies": {
+    "vite": "8.4.6",
+    "tailwindcss": "3.4.19"
+  }
+}

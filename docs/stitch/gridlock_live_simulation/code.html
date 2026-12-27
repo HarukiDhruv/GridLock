@@ -1,0 +1,1234 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GRIDLOCK — Guwahati Urban Logistics Simulation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FF7A1A',
+        'on-primary': '#1A0800',
+        'primary-container': '#3B1A06',
+        'on-primary-container': '#FFD8BF',
+        'secondary': '#FFB04D',
+        'on-secondary': '#261400',
+        'secondary-container': '#332008',
+        'on-secondary-container': '#FFE0B2',
+        'tertiary': '#34D399',
+        'on-tertiary': '#00291B',
+        'tertiary-container': '#0A2E22',
+        'on-tertiary-container': '#A7F3D0',
+        'success': '#34D399',
+        'on-success': '#00291B',
+        'warning': '#FFB04D',
+        'on-warning': '#261400',
+        'error': '#F87171',
+        'on-error': '#2A0505',
+        'error-container': '#3B0D0D',
+        'on-error-container': '#FECACA',
+        'background': '#0B0B0C',
+        'on-background': '#F4F4F5',
+        'surface': '#0B0B0C',
+        'surface-dim': '#070708',
+        'surface-bright': '#34343B',
+        'surface-container-lowest': '#111113',
+        'surface-container-low': '#17171A',
+        'surface-container': '#1E1E22',
+        'surface-container-high': '#252529',
+        'surface-container-highest': '#2D2D33',
+        'on-surface': '#F4F4F5',
+        'surface-variant': '#26262A',
+        'on-surface-variant': '#A1A1AA',
+        'outline': '#52525B',
+        'outline-variant': '#26262A',
+        'inverse-surface': '#F4F4F5',
+        'inverse-on-surface': '#111113',
+        'inverse-primary': '#9A3412',
+        'river-water': '#122B38',
+        'river-depth': '#0B1D26',
+        'terrain-hill': '#18241E',
+        'terrain-park': '#1E2E26',
+        'road-asphalt': '#1E2024',
+        'road-flyover': '#2A2D33',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-enter': '220ms',
+        'panel-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+        'panel-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'panel-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .hud-shadow { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+    #city-canvas { cursor: grab; display: block; }
+    #city-canvas:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared App Shell Header -->
+    <header class="h-12 shrink-0 bg-surface-container-lowest border-b border-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-lg z-30">
+      <div class="flex items-center gap-gutter-md">
+        <a href="Simulation.html" class="flex items-center gap-gutter-sm text-on-surface hover:opacity-80 transition-opacity duration-state-change">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" stroke="#FF7A1A" stroke-width="1.75" fill="#111113"></path>
+            <path d="M12 22V12M12 12L21 7M12 12L3 7" stroke="#FF7A1A" stroke-width="1.5"></path>
+            <circle cx="12" cy="12" r="2.2" fill="#FF7A1A"></circle>
+          </svg>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tracking-tight">GRIDLOCK</span>
+        </a>
+        <span class="h-4 w-px bg-outline-variant" aria-hidden="true"></span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">GUWAHATI · 26.14°N 91.73°E</span>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav aria-label="Primary" class="flex items-center h-full gap-gutter-xl">
+        <a href="Simulation.html" aria-current="page" class="h-full inline-flex items-center gap-gutter-xs border-b-2 border-primary text-primary px-gutter-xs">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">deployed_code</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Live Simulation</span>
+        </a>
+        <a href="../analytics/Analytics.html" class="h-full inline-flex items-center gap-gutter-xs border-b-2 border-transparent text-on-surface-variant hover:text-on-surface px-gutter-xs transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">analytics</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Network Analytics</span>
+        </a>
+      </nav>
+
+      <!-- Global Simulation Status & Drawer Toggle -->
+      <div class="flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm bg-surface-container-low border border-outline-variant rounded px-gutter-sm py-gutter-xs">
+          <span id="scenario-dot" class="w-2 h-2 rounded-full bg-tertiary"></span>
+          <span id="header-scenario-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Baseline Flow</span>
+        </div>
+        <div class="font-mono text-mono-sm text-on-surface tabular-nums bg-surface-container-low border border-outline-variant rounded px-gutter-sm py-gutter-xs" id="header-clock">
+          19:42:08 IST
+        </div>
+        <button id="toggle-ops-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low transition-colors duration-state-change cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dock_to_left</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Operations</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Map-First Workspace (80%+ Interactive City Canvas) -->
+    <main class="relative flex-1 min-h-[852px] overflow-hidden flex">
+
+      <!-- Interactive Isometric City Viewport -->
+      <div id="map-stage" class="relative flex-1 min-h-[852px] bg-surface overflow-hidden">
+        <canvas id="city-canvas" class="w-full h-full"></canvas>
+
+        <!-- TOP-LEFT: Compact Floating Metrics Strip -->
+        <section aria-label="Live simulation metrics" class="absolute top-gutter-lg left-gutter-lg z-20 flex items-stretch bg-surface-container-lowest border border-outline-variant rounded-md hud-shadow divide-x divide-outline-variant">
+          <div class="px-gutter-lg py-gutter-sm flex flex-col gap-gutter-xs min-w-[118px]">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Active Orders</span>
+            <div class="flex items-baseline gap-gutter-xs">
+              <span id="metric-orders" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">142</span>
+              <span id="metric-orders-delta" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-tertiary tabular-nums">+6/m</span>
+            </div>
+          </div>
+          <div class="px-gutter-lg py-gutter-sm flex flex-col gap-gutter-xs min-w-[126px]">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Available Riders</span>
+            <div class="flex items-baseline gap-gutter-xs">
+              <span id="metric-riders" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">38</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">/ 64</span>
+            </div>
+          </div>
+          <div class="px-gutter-lg py-gutter-sm flex flex-col gap-gutter-xs min-w-[122px]">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Avg Delivery</span>
+            <div class="flex items-baseline gap-gutter-xs">
+              <span id="metric-eta" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">18.4</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">min</span>
+            </div>
+          </div>
+          <div class="px-gutter-lg py-gutter-sm flex flex-col gap-gutter-xs min-w-[124px]">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">On-Time Rate</span>
+            <div class="flex items-baseline gap-gutter-xs">
+              <span id="metric-ontime" data-design-text-token="headline-md" class="font-headline text-headline-md text-success tabular-nums">94.2%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- TOP-LEFT (Below Metrics): Scenario Controls -->
+        <section aria-label="Simulation scenarios" class="absolute top-[88px] left-gutter-lg z-20 flex flex-wrap items-center gap-gutter-xs bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xs hud-shadow">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant px-gutter-sm">Scenario</span>
+          <button type="button" data-scenario="baseline" class="scenario-btn px-gutter-md py-gutter-xs rounded bg-primary text-on-primary cursor-pointer transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Baseline</span>
+          </button>
+          <button type="button" data-scenario="dinner-rush" class="scenario-btn px-gutter-md py-gutter-xs rounded bg-surface-container-low text-on-surface hover:bg-surface-container cursor-pointer transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Dinner Rush</span>
+          </button>
+          <button type="button" data-scenario="road-closure" class="scenario-btn px-gutter-md py-gutter-xs rounded bg-surface-container-low text-on-surface hover:bg-surface-container cursor-pointer transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Road Closure</span>
+          </button>
+          <button type="button" data-scenario="monsoon" class="scenario-btn px-gutter-md py-gutter-xs rounded bg-surface-container-low text-on-surface hover:bg-surface-container cursor-pointer transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Weather Event</span>
+          </button>
+          <button type="button" data-scenario="rider-shortage" class="scenario-btn px-gutter-md py-gutter-xs rounded bg-surface-container-low text-on-surface hover:bg-surface-container cursor-pointer transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Rider Shortage</span>
+          </button>
+        </section>
+
+        <!-- INTERACTIVE INSPECTION PANEL (Rider or Merchant) -->
+        <article id="inspection-panel" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="hidden absolute top-[140px] left-gutter-lg z-20 bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg hud-shadow w-80 flex flex-col gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <div class="flex items-center gap-gutter-xs mb-gutter-xs">
+                <span id="inspect-type-tag" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">RIDER · RDR-19</span>
+                <span id="inspect-status-tag" data-design-text-token="label-sm" class="font-label text-label-sm text-success">On Schedule</span>
+              </div>
+              <h3 id="inspect-title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Bikram Das</h3>
+              <p id="inspect-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">GS Road → Beltola · 1.8 km remaining</p>
+            </div>
+            <button id="close-inspect-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close inspection panel" class="inline-flex items-center justify-center w-7 h-7 rounded bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+            </button>
+          </header>
+
+          <div class="grid grid-cols-2 gap-gutter-sm bg-surface-container-low rounded p-gutter-md border border-outline-variant">
+            <div>
+              <span id="inspect-k1-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Current Speed</span>
+              <span id="inspect-k1-val" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">28 km/h</span>
+            </div>
+            <div>
+              <span id="inspect-k2-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Active Load</span>
+              <span id="inspect-k2-val" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">2 Orders</span>
+            </div>
+            <div>
+              <span id="inspect-k3-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Route ETA</span>
+              <span id="inspect-k3-val" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">06m 40s</span>
+            </div>
+            <div>
+              <span id="inspect-k4-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Corridor</span>
+              <span id="inspect-k4-val" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">Zoo Rd</span>
+            </div>
+          </div>
+
+          <p id="inspect-notes" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+            Carrying ORD-4821 (Khorika Kitchen) and ORD-4825. Bypassing Ganeshguri signal via elevated flyover.
+          </p>
+
+          <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+            <button id="inspect-action-secondary" type="button" class="px-gutter-md py-gutter-xs rounded border border-outline-variant text-on-surface hover:bg-surface-container-low cursor-pointer">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Center Camera</span>
+            </button>
+            <button id="inspect-action-primary" type="button" class="px-gutter-md py-gutter-xs rounded bg-primary text-on-primary hover:bg-primary-container cursor-pointer">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Reroute Rider</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- BOTTOM-LEFT: Layer Controls, Camera Presets & Zoom -->
+        <section aria-label="Map layers and camera controls" class="absolute bottom-gutter-lg left-gutter-lg z-20 flex flex-col gap-gutter-sm">
+          <!-- Layer Toggles -->
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-sm hud-shadow flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant px-gutter-xs">Layers</span>
+            <div class="flex flex-wrap gap-gutter-xs max-w-[230px]">
+              <button type="button" data-layer="routes" class="layer-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-on-primary"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Paths</span>
+              </button>
+              <button type="button" data-layer="congestion" class="layer-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Traffic</span>
+              </button>
+              <button type="button" data-layer="landmarks" class="layer-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Nodes</span>
+              </button>
+              <button type="button" data-layer="labels" class="layer-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-surface-container-low text-on-surface border border-outline-variant cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-outline"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Labels</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Camera & Zoom Bar -->
+          <div class="flex items-center gap-gutter-xs bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xs hud-shadow">
+            <button type="button" data-cam="iso" class="cam-btn px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Iso</span>
+            </button>
+            <button type="button" data-cam="river" class="cam-btn px-gutter-sm py-gutter-xs rounded bg-surface-container-low text-on-surface hover:bg-surface-container cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">River</span>
+            </button>
+            <button type="button" data-cam="flyover" class="cam-btn px-gutter-sm py-gutter-xs rounded bg-surface-container-low text-on-surface hover:bg-surface-container cursor-pointer">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Flyover</span>
+            </button>
+            <span class="w-px h-4 bg-outline-variant mx-gutter-xs" aria-hidden="true"></span>
+            <button id="zoom-out-btn" type="button" aria-label="Zoom out" class="w-7 h-7 inline-flex items-center justify-center rounded hover:bg-surface-container-low text-on-surface cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+            </button>
+            <span id="zoom-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums w-10 text-center">100%</span>
+            <button id="zoom-in-btn" type="button" aria-label="Zoom in" class="w-7 h-7 inline-flex items-center justify-center rounded hover:bg-surface-container-low text-on-surface cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- BOTTOM-CENTER: Simulation Timeline Controls -->
+        <section aria-label="Simulation playback timeline" class="absolute bottom-gutter-lg left-1/2 -translate-x-1/2 z-20 bg-surface-container-lowest border border-outline-variant rounded-md px-gutter-lg py-gutter-sm hud-shadow flex items-center gap-gutter-md min-w-[480px]">
+          <div class="flex items-center gap-gutter-xs">
+            <button id="play-pause-btn" type="button" aria-label="Pause simulation" class="w-8 h-8 inline-flex items-center justify-center rounded bg-primary text-on-primary hover:bg-primary-container cursor-pointer transition-colors duration-state-change">
+              <span id="play-pause-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">pause</span>
+            </button>
+            <button id="reset-sim-btn" type="button" aria-label="Reset simulation" class="w-8 h-8 inline-flex items-center justify-center rounded bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container cursor-pointer transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+            </button>
+          </div>
+
+          <div class="flex-1 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">06:00</span>
+              <span id="timeline-phase" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Evening Peak · 19:42</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">23:59</span>
+            </div>
+            <input id="timeline-scrubber" type="range" min="360" max="1439" value="1182" aria-label="Simulation time of day" class="w-full h-1.5 bg-surface-container-highest rounded-full accent-primary cursor-pointer">
+          </div>
+
+          <div class="flex items-center gap-gutter-xs border-l border-outline-variant pl-gutter-md">
+            <button type="button" data-speed="1" class="speed-btn px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-mono text-mono-sm cursor-pointer">1x</button>
+            <button type="button" data-speed="2" class="speed-btn px-gutter-sm py-gutter-xs rounded bg-surface-container-low text-on-surface hover:bg-surface-container font-mono text-mono-sm cursor-pointer">2x</button>
+            <button type="button" data-speed="5" class="speed-btn px-gutter-sm py-gutter-xs rounded bg-surface-container-low text-on-surface hover:bg-surface-container font-mono text-mono-sm cursor-pointer">5x</button>
+          </div>
+        </section>
+
+        <!-- Subtle Map Legend (Bottom-Right of Map Stage) -->
+        <div class="absolute bottom-gutter-lg right-gutter-lg z-10 bg-surface-container-lowest border border-outline-variant rounded-md px-gutter-md py-gutter-sm hud-shadow flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Rider</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="w-2.5 h-2.5 rounded-xs bg-tertiary"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Hub / Kitchen</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Congestion</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPANDABLE RIGHT-SIDE OPERATIONS PANEL -->
+      <aside id="operations-panel" aria-label="Live operations feed" class="w-[288px] shrink-0 bg-surface-container-lowest border-l border-outline-variant flex flex-col z-20">
+        <div class="px-gutter-lg py-gutter-md border-b border-outline-variant flex items-center justify-between">
+          <div>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Operations Feed</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Click any item to inspect on map</p>
+          </div>
+          <span id="ops-live-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary bg-surface-container-low border border-outline-variant rounded px-gutter-sm py-gutter-xs tabular-nums">LIVE</span>
+        </div>
+
+        <!-- Tabs Component -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex-1 flex flex-col min-h-0">
+          <div role="tablist" aria-label="Operations sections" class="flex items-center border-b border-outline-variant bg-surface-container-low px-gutter-lg gap-gutter-lg">
+            <button role="tab" id="tab-orders" aria-selected="true" aria-controls="panel-orders" tabindex="0" class="ops-tab py-gutter-md border-b-2 border-primary text-primary cursor-pointer focus-visible:outline-none">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Orders</span>
+            </button>
+            <button role="tab" id="tab-riders" aria-selected="false" aria-controls="panel-riders" tabindex="-1" class="ops-tab py-gutter-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface cursor-pointer focus-visible:outline-none">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Riders</span>
+            </button>
+            <button role="tab" id="tab-incidents" aria-selected="false" aria-controls="panel-incidents" tabindex="-1" class="ops-tab py-gutter-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface cursor-pointer focus-visible:outline-none">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Incidents</span>
+            </button>
+          </div>
+
+          <!-- Orders Panel -->
+          <div role="tabpanel" id="panel-orders" aria-labelledby="tab-orders" class="flex-1 overflow-y-auto divide-y divide-outline-variant">
+            <button type="button" data-inspect-merchant="0" class="w-full text-left px-gutter-lg py-gutter-md hover:bg-surface-container-low transition-colors duration-state-change cursor-pointer flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">ORD-4821</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">06m ETA</span>
+              </div>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Khorika Kitchen → Beltola</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Rider RDR-19 · Via GS Rd Flyover</span>
+            </button>
+
+            <button type="button" data-inspect-merchant="1" class="w-full text-left px-gutter-lg py-gutter-md hover:bg-surface-container-low transition-colors duration-state-change cursor-pointer flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">ORD-4824</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">14m ETA</span>
+              </div>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Fancy Bazaar Hub → Chandmari</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Rider RDR-07 · Signal Queue</span>
+            </button>
+
+            <button type="button" data-inspect-merchant="2" class="w-full text-left px-gutter-lg py-gutter-md hover:bg-surface-container-low transition-colors duration-state-change cursor-pointer flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">ORD-4829</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">04m ETA</span>
+              </div>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Paradise Heritage → Pan Bazaar</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Rider RDR-31 · Riverfront Rd</span>
+            </button>
+
+            <button type="button" data-inspect-merchant="3" class="w-full text-left px-gutter-lg py-gutter-md hover:bg-surface-container-low transition-colors duration-state-change cursor-pointer flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">ORD-4833</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">11m ETA</span>
+              </div>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">6-Mile Brews → Dispur</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Rider RDR-12 · Preparing</span>
+            </button>
+
+            <button type="button" data-inspect-merchant="4" class="w-full text-left px-gutter-lg py-gutter-md hover:bg-surface-container-low transition-colors duration-state-change cursor-pointer flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">ORD-4837</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">08m ETA</span>
+              </div>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Maligaon Depot → Jalukbari</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Rider RDR-44 · AT Road</span>
+            </button>
+          </div>
+
+          <!-- Riders Panel -->
+          <div role="tabpanel" id="panel-riders" aria-labelledby="tab-riders" hidden class="flex-1 overflow-y-auto divide-y divide-outline-variant">
+            <button type="button" data-inspect-rider="0" class="w-full text-left px-gutter-lg py-gutter-md hover:bg-surface-container-low transition-colors duration-state-change cursor-pointer flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">RDR-19 · Bikram Das</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">28 km/h</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">2 active orders · Zoo Road</span>
+            </button>
+
+            <button type="button" data-inspect-rider="1" class="w-full text-left px-gutter-lg py-gutter-md hover:bg-surface-container-low transition-colors duration-state-change cursor-pointer flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">RDR-07 · Ananya Kalita</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary tabular-nums">14 km/h</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">1 active order · Ganeshguri</span>
+            </button>
+
+            <button type="button" data-inspect-rider="2" class="w-full text-left px-gutter-lg py-gutter-md hover:bg-surface-container-low transition-colors duration-state-change cursor-pointer flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">RDR-31 · Pranab Bora</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">31 km/h</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">1 active order · MG Road</span>
+            </button>
+
+            <button type="button" data-inspect-rider="3" class="w-full text-left px-gutter-lg py-gutter-md hover:bg-surface-container-low transition-colors duration-state-change cursor-pointer flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">RDR-12 · Ritu Sharma</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Idle</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Staged at Six Mile Flyover</span>
+            </button>
+          </div>
+
+          <!-- Incidents Panel -->
+          <div role="tabpanel" id="panel-incidents" aria-labelledby="tab-incidents" hidden class="flex-1 overflow-y-auto divide-y divide-outline-variant">
+            <div class="px-gutter-lg py-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary">INC-104 · SIGNAL</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">+4.2m</span>
+              </div>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Ganeshguri Junction Queue</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">9 riders rerouted onto elevated flyover deck.</span>
+            </div>
+
+            <div class="px-gutter-lg py-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-error">INC-102 · CHOKE</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">+5.8m</span>
+              </div>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Fancy Bazaar Loading Bottleneck</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Commercial curb congestion delaying 6 dispatches.</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Isometric Guwahati Simulation Engine -->
+  <script>
+    (function () {
+      const canvas = document.getElementById('city-canvas');
+      const ctx = canvas.getContext('2d');
+
+      // Simulation State
+      const state = {
+        running: true,
+        speed: 1,
+        scenario: 'baseline',
+        minutes: 1182, // 19:42
+        camX: 0,
+        camY: 20,
+        zoom: 1.0,
+        targetCamX: 0,
+        targetCamY: 20,
+        targetZoom: 1.0,
+        layers: { routes: true, congestion: true, landmarks: true, labels: false },
+        selectedEntity: null, // { type: 'rider'|'merchant', index: number }
+        dragging: false,
+        lastMouse: { x: 0, y: 0 },
+        tick: 0
+      };
+
+      // Isometric projection helper (world grid 0..20 x 0..20)
+      function iso(wx, wy, wz = 0) {
+        const tileW = 46 * state.zoom;
+        const tileH = 23 * state.zoom;
+        const cx = canvas.width / 2 + state.camX;
+        const cy = canvas.height * 0.24 + state.camY;
+        const sx = cx + (wx - wy) * (tileW / 2);
+        const sy = cy + (wx + wy) * (tileH / 2) - wz * state.zoom;
+        return { x: sx, y: sy };
+      }
+
+      // Guwahati Road Network (Grid-based arterials + curved riverfront + flyover)
+      const roads = [
+        // East-West Arterials (MG Road / Riverfront, GS Road, Zoo-Narengi)
+        { id: 'mg', name: 'MG Road Riverfront', pts: [[2, 4], [6, 4.3], [11, 4.1], [16, 4.5], [19, 5]], congestion: 0.25 },
+        { id: 'gs', name: 'GS Road Arterial', pts: [[2, 9], [7, 9], [12, 9], [17, 9], [19, 9]], congestion: 0.65 },
+        { id: 'beltola', name: 'Beltola - Dispur Rd', pts: [[3, 14], [8, 14], [13, 14], [18, 14]], congestion: 0.35 },
+        // North-South Connectors
+        { id: 'fancy', name: 'Fancy Bazaar Rd', pts: [[4, 4], [4, 9], [4, 14], [4, 17]], congestion: 0.72 },
+        { id: 'zoo', name: 'Zoo Road', pts: [[9, 4.2], [9, 9], [9, 14], [9, 17]], congestion: 0.42 },
+        { id: 'sixmile', name: 'Six Mile - VIP Rd', pts: [[14, 4.4], [14, 9], [14, 14], [14, 17]], congestion: 0.55 },
+        // Elevated Flyover (Ganeshguri / Six Mile)
+        { id: 'flyover', name: 'Ganeshguri Flyover', pts: [[6.5, 9], [9, 9], [12.5, 9]], elevated: true, congestion: 0.2 }
+      ];
+
+      // Merchants & Warehouses
+      const merchants = [
+        { name: 'Khorika Kitchen', type: 'Restaurant', wx: 7.2, wy: 8.6, zone: 'GS Road', queue: 4, prep: '7m', riders: 3, color: '#003A2F' },
+        { name: 'Fancy Bazaar Hub', type: 'Warehouse', wx: 4.3, wy: 5.8, zone: 'Fancy Bazaar', queue: 11, prep: '3m', riders: 7, color: '#003652' },
+        { name: 'Paradise Heritage', type: 'Restaurant', wx: 8.6, wy: 4.6, zone: 'Pan Bazaar', queue: 3, prep: '9m', riders: 2, color: '#003A2F' },
+        { name: '6-Mile Brews', type: 'Restaurant', wx: 14.2, wy: 9.4, zone: 'Six Mile', queue: 5, prep: '6m', riders: 4, color: '#003A2F' },
+        { name: 'Maligaon Depot', type: 'Cold-Chain', wx: 2.5, wy: 12.2, zone: 'Maligaon', queue: 6, prep: '4m', riders: 3, color: '#003652' }
+      ];
+
+      // Customer Destinations
+      const destinations = [
+        { wx: 11.2, wy: 13.8 }, { wx: 6.1, wy: 13.7 }, { wx: 15.8, wy: 6.2 },
+        { wx: 10.4, wy: 5.1 }, { wx: 16.5, wy: 13.6 }, { wx: 4.6, wy: 11.5 }
+      ];
+
+      // Traffic Signals
+      const signals = [
+        { wx: 4, wy: 9, phase: 0 },
+        { wx: 9, wy: 9, phase: 1 },
+        { wx: 14, wy: 9, phase: 2 },
+        { wx: 9, wy: 14, phase: 0 }
+      ];
+
+      // Animated Delivery Riders
+      const riders = [
+        { id: 'RDR-19', name: 'Bikram Das', path: [[7.2, 8.6], [9, 9], [9, 14], [11.2, 13.8]], t: 0.35, speed: 0.0022, load: '2 Orders', corridor: 'Zoo Rd', eta: '06m 40s', color: '#003652', status: 'On Schedule' },
+        { id: 'RDR-07', name: 'Ananya Kalita', path: [[4.3, 5.8], [4, 9], [9, 9], [10.4, 5.1]], t: 0.62, speed: 0.0018, load: '1 Order', corridor: 'Ganeshguri', eta: '14m 10s', color: '#A23E18', status: 'Delayed' },
+        { id: 'RDR-31', name: 'Pranab Bora', path: [[8.6, 4.6], [11, 4.1], [14, 4.4], [15.8, 6.2]], t: 0.18, speed: 0.0025, load: '1 Order', corridor: 'MG Road', eta: '04m 15s', color: '#003652', status: 'On Schedule' },
+        { id: 'RDR-12', name: 'Ritu Sharma', path: [[14.2, 9.4], [14, 14], [16.5, 13.6]], t: 0.78, speed: 0.0020, load: '2 Orders', corridor: 'Six Mile', eta: '08m 50s', color: '#003652', status: 'On Schedule' },
+        { id: 'RDR-44', name: 'Devajit Nath', path: [[2.5, 12.2], [4, 14], [6.1, 13.7]], t: 0.48, speed: 0.0021, load: '1 Order', corridor: 'Beltola', eta: '07m 20s', color: '#003652', status: 'On Schedule' },
+        { id: 'RDR-23', name: 'Kunal Roy', path: [[4.3, 5.8], [4, 9], [4, 11.5], [4.6, 11.5]], t: 0.85, speed: 0.0023, load: '1 Order', corridor: 'Fancy Rd', eta: '03m 10s', color: '#003652', status: 'On Schedule' },
+        { id: 'RDR-52', name: 'Mitali Gogoi', path: [[7.2, 8.6], [12, 9], [14, 9], [14, 4.4]], t: 0.12, speed: 0.0019, load: '3 Orders', corridor: 'GS Road', eta: '11m 05s', color: '#A23E18', status: 'Heavy Traffic' }
+      ];
+
+      // Ambient Urban Vehicles (cars, buses)
+      const vehicles = [
+        { path: [[2, 9], [19, 9]], t: 0.15, speed: 0.0012, type: 'bus' },
+        { path: [[19, 9], [2, 9]], t: 0.65, speed: 0.0014, type: 'car' },
+        { path: [[4, 4], [4, 17]], t: 0.3, speed: 0.0013, type: 'car' },
+        { path: [[9, 17], [9, 4.2]], t: 0.5, speed: 0.0015, type: 'car' },
+        { path: [[3, 14], [18, 14]], t: 0.72, speed: 0.0016, type: 'bus' },
+        { path: [[14, 4.4], [14, 17]], t: 0.4, speed: 0.0014, type: 'car' }
+      ];
+
+      // Isometric Architectural Buildings
+      const buildings = [
+        // Commercial towers along GS Road & Fancy Bazaar
+        { wx: 5.2, wy: 5.2, w: 1.1, d: 1.1, h: 36, roof: '#D6D2C9', side: '#EBE8E2' },
+        { wx: 6.8, wy: 5.5, w: 1.2, d: 0.9, h: 28, roof: '#E5E2DD', side: '#F1EDE8' },
+        { wx: 5.4, wy: 7.1, w: 1.0, d: 1.0, h: 44, roof: '#C9C6C1', side: '#E5E2DD' },
+        { wx: 10.4, wy: 6.8, w: 1.3, d: 1.1, h: 52, roof: '#D6D2C9', side: '#EBE8E2' },
+        { wx: 12.1, wy: 6.9, w: 1.1, d: 1.2, h: 38, roof: '#E5E2DD', side: '#F1EDE8' },
+        { wx: 10.5, wy: 10.5, w: 1.4, d: 1.2, h: 48, roof: '#C9C6C1', side: '#E5E2DD' },
+        { wx: 12.4, wy: 10.8, w: 1.0, d: 1.0, h: 32, roof: '#E5E2DD', side: '#F1EDE8' },
+        { wx: 15.4, wy: 10.5, w: 1.3, d: 1.1, h: 42, roof: '#D6D2C9', side: '#EBE8E2' },
+        // Residential terracotta-roofed blocks
+        { wx: 5.5, wy: 11.2, w: 0.9, d: 0.9, h: 18, roof: '#D98F73', side: '#F6F3EE' },
+        { wx: 6.9, wy: 11.4, w: 0.8, d: 0.9, h: 16, roof: '#D98F73', side: '#F6F3EE' },
+        { wx: 5.6, wy: 15.2, w: 1.0, d: 0.9, h: 20, roof: '#D98F73', side: '#F6F3EE' },
+        { wx: 7.4, wy: 15.3, w: 0.9, d: 0.8, h: 16, roof: '#D98F73', side: '#F6F3EE' },
+        { wx: 10.6, wy: 15.1, w: 1.1, d: 0.9, h: 22, roof: '#D98F73', side: '#F6F3EE' },
+        { wx: 12.2, wy: 15.4, w: 0.9, d: 0.9, h: 18, roof: '#D98F73', side: '#F6F3EE' },
+        { wx: 15.6, wy: 15.1, w: 1.0, d: 1.0, h: 20, roof: '#D98F73', side: '#F6F3EE' },
+        { wx: 16.5, wy: 7.1, w: 1.1, d: 0.9, h: 24, roof: '#D98F73', side: '#F6F3EE' }
+      ];
+
+      // Trees & Miniature Landscaping
+      const trees = [
+        [3.1, 5.1], [3.3, 7.6], [7.8, 6.2], [11.5, 5.4], [15.2, 5.6],
+        [7.6, 12.6], [11.2, 12.4], [16.8, 12.1], [3.2, 15.5], [13.1, 15.6],
+        [17.5, 5.4], [17.8, 10.8]
+      ];
+
+      function samplePath(pts, t) {
+        if (pts.length < 2) return { x: pts[0][0], y: pts[0][1] };
+        const totalSegs = pts.length - 1;
+        const scaled = Math.max(0, Math.min(0.9999, t)) * totalSegs;
+        const idx = Math.floor(scaled);
+        const localT = scaled - idx;
+        const p0 = pts[idx];
+        const p1 = pts[idx + 1];
+        return {
+          x: p0[0] + (p1[0] - p0[0]) * localT,
+          y: p0[1] + (p1[1] - p0[1]) * localT
+        };
+      }
+
+      function drawIsoBox(wx, wy, w, d, h, roofCol, sideCol) {
+        const p0 = iso(wx, wy, 0);
+        const p1 = iso(wx + w, wy, 0);
+        const p2 = iso(wx + w, wy + d, 0);
+        const p3 = iso(wx, wy + d, 0);
+
+        const t0 = iso(wx, wy, h);
+        const t1 = iso(wx + w, wy, h);
+        const t2 = iso(wx + w, wy + d, h);
+        const t3 = iso(wx, wy + d, h);
+
+        // Directional ground shadow
+        ctx.fillStyle = 'rgba(28, 28, 25, 0.07)';
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p1.x + h * 0.45 * state.zoom, p1.y + h * 0.22 * state.zoom);
+        ctx.lineTo(p2.x + h * 0.45 * state.zoom, p2.y + h * 0.22 * state.zoom);
+        ctx.lineTo(p3.x + h * 0.25 * state.zoom, p3.y + h * 0.12 * state.zoom);
+        ctx.lineTo(p3.x, p3.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Left face
+        ctx.fillStyle = sideCol;
+        ctx.strokeStyle = 'rgba(28, 28, 25, 0.12)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(p3.x, p3.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(t2.x, t2.y);
+        ctx.lineTo(t3.x, t3.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Right face (slightly shaded)
+        ctx.fillStyle = '#DDD9D0';
+        ctx.beginPath();
+        ctx.moveTo(p2.x, p2.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.lineTo(t1.x, t1.y);
+        ctx.lineTo(t2.x, t2.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Roof
+        ctx.fillStyle = roofCol;
+        ctx.beginPath();
+        ctx.moveTo(t0.x, t0.y);
+        ctx.lineTo(t1.x, t1.y);
+        ctx.lineTo(t2.x, t2.y);
+        ctx.lineTo(t3.x, t3.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      function drawCity() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Smooth camera interpolation
+        state.camX += (state.targetCamX - state.camX) * 0.12;
+        state.camY += (state.targetCamY - state.camY) * 0.12;
+        state.zoom += (state.targetZoom - state.zoom) * 0.12;
+
+        // 1. Base Architectural Plinth (20x20 Guwahati Sector Slab)
+        const b0 = iso(0, 0, 0), b1 = iso(20, 0, 0), b2 = iso(20, 20, 0), b3 = iso(0, 20, 0);
+        const s1 = iso(20, 0, -14), s2 = iso(20, 20, -14), s3 = iso(0, 20, -14);
+
+        // Plinth slab sides
+        ctx.fillStyle = '#111113';
+        ctx.beginPath(); ctx.moveTo(b3.x, b3.y); ctx.lineTo(b2.x, b2.y); ctx.lineTo(s2.x, s2.y); ctx.lineTo(s3.x, s3.y); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#0B0B0C';
+        ctx.beginPath(); ctx.moveTo(b2.x, b2.y); ctx.lineTo(b1.x, b1.y); ctx.lineTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y); ctx.closePath(); ctx.fill();
+
+        // Top ground surface
+        ctx.fillStyle = '#17171A';
+        ctx.beginPath(); ctx.moveTo(b0.x, b0.y); ctx.lineTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.lineTo(b3.x, b3.y); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#26262A';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Subtle architectural grid lines
+        ctx.strokeStyle = 'rgba(63, 63, 70, 0.45)';
+        ctx.lineWidth = 0.6;
+        for (let i = 2; i < 20; i += 2) {
+          const g1 = iso(i, 0, 0), g2 = iso(i, 20, 0);
+          ctx.beginPath(); ctx.moveTo(g1.x, g1.y); ctx.lineTo(g2.x, g2.y); ctx.stroke();
+          const g3 = iso(0, i, 0), g4 = iso(20, i, 0);
+          ctx.beginPath(); ctx.moveTo(g3.x, g3.y); ctx.lineTo(g4.x, g4.y); ctx.stroke();
+        }
+
+        // 2. Brahmaputra River (North edge: y = 0 to y = 3.2)
+        const r0 = iso(0, 0, 0), r1 = iso(20, 0, 0), r2 = iso(20, 3.3, 0), r3 = iso(0, 3.1, 0);
+        ctx.fillStyle = '#163A4A';
+        ctx.beginPath(); ctx.moveTo(r0.x, r0.y); ctx.lineTo(r1.x, r1.y); ctx.lineTo(r2.x, r2.y); ctx.lineTo(r3.x, r3.y); ctx.closePath(); ctx.fill();
+
+        // River current lines
+        ctx.strokeStyle = '#B3CFD6';
+        ctx.lineWidth = 1.2;
+        for (let row = 0.8; row < 2.8; row += 0.7) {
+          const offset = ((state.tick * 0.015 + row) % 3);
+          const w1 = iso(1 + offset, row, 0), w2 = iso(4.5 + offset, row + 0.1, 0);
+          ctx.beginPath(); ctx.moveTo(w1.x, w1.y); ctx.lineTo(w2.x, w2.y); ctx.stroke();
+          const w3 = iso(10 + offset, row, 0), w4 = iso(13.5 + offset, row + 0.08, 0);
+          ctx.beginPath(); ctx.moveTo(w3.x, w3.y); ctx.lineTo(w4.x, w4.y); ctx.stroke();
+        }
+
+        // Saraighat Bridge crossing at x = 2.2
+        const brA = iso(2.2, 0, 6), brB = iso(2.2, 3.5, 6);
+        ctx.strokeStyle = '#72787E';
+        ctx.lineWidth = 6 * state.zoom;
+        ctx.beginPath(); ctx.moveTo(brA.x, brA.y); ctx.lineTo(brB.x, brB.y); ctx.stroke();
+
+        // 3. Nilachal & Narakasur Hills (Terraced contour hills)
+        function drawHill(cx, cy, rx, ry, layers) {
+          for (let l = 0; l < layers; l++) {
+            const scale = 1 - l * 0.25;
+            const z = l * 5;
+            ctx.fillStyle = l === 0 ? '#E2E6DA' : (l === 1 ? '#D8DFCE' : '#CDD6C2');
+            ctx.beginPath();
+            for (let a = 0; a <= Math.PI * 2; a += 0.35) {
+              const p = iso(cx + Math.cos(a) * rx * scale, cy + Math.sin(a) * ry * scale, z);
+              if (a === 0) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        drawHill(1.8, 17.5, 1.5, 1.5, 3); // Nilachal Hill
+        drawHill(17.8, 17.2, 1.8, 1.6, 3); // Narakasur Hill
+
+        // 4. Roads & Congestion Layer
+        roads.forEach(r => {
+          const z = r.elevated ? 12 : 0.5;
+          if (r.elevated) {
+            // Flyover shadow
+            ctx.strokeStyle = 'rgba(28, 28, 25, 0.12)';
+            ctx.lineWidth = 10 * state.zoom;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            r.pts.forEach((pt, i) => {
+              const p = iso(pt[0] + 0.3, pt[1] + 0.3, 0.5);
+              if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+            });
+            ctx.stroke();
+          }
+
+          // Road base
+          ctx.strokeStyle = r.elevated ? '#D6D2C9' : '#E5E1D8';
+          ctx.lineWidth = (r.elevated ? 9 : 12) * state.zoom;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          r.pts.forEach((pt, i) => {
+            const p = iso(pt[0], pt[1], z);
+            if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+          });
+          ctx.stroke();
+
+          // Congestion indicator overlay
+          if (state.layers.congestion) {
+            let level = r.congestion;
+            if (state.scenario === 'dinner-rush') level = Math.min(1, level + 0.28);
+            if (state.scenario === 'road-closure' && r.id === 'gs') level = 0.95;
+
+            if (level > 0.55) {
+              ctx.strokeStyle = level > 0.8 ? 'rgba(177, 45, 34, 0.55)' : 'rgba(162, 62, 24, 0.42)';
+              ctx.lineWidth = 4 * state.zoom;
+              ctx.beginPath();
+              r.pts.forEach((pt, i) => {
+                const p = iso(pt[0], pt[1], z + 0.5);
+                if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+              });
+              ctx.stroke();
+            }
+          }
+        });
+
+        // 5. Isometric Buildings (sorted back-to-front by wx + wy)
+        const sortedBuildings = [...buildings].sort((a, b) => (a.wx + a.wy) - (b.wx + b.wy));
+        sortedBuildings.forEach(b => drawIsoBox(b.wx, b.wy, b.w, b.d, b.h, b.roof, b.side));
+
+        // 6. Miniature Trees
+        trees.forEach(([tx, ty]) => {
+          const p = iso(tx, ty, 0);
+          ctx.fillStyle = 'rgba(28, 28, 25, 0.08)';
+          ctx.beginPath();
+          ctx.ellipse(p.x + 3 * state.zoom, p.y + 2 * state.zoom, 5 * state.zoom, 2.5 * state.zoom, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#8BA888';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y - 5 * state.zoom, 4.5 * state.zoom, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 7. Colour-Coded Delivery Paths
+        if (state.layers.routes) {
+          riders.forEach((rdr, idx) => {
+            const isSelected = state.selectedEntity && state.selectedEntity.type === 'rider' && state.selectedEntity.index === idx;
+            ctx.strokeStyle = isSelected ? '#003652' : (rdr.status === 'On Schedule' ? 'rgba(0, 54, 82, 0.35)' : 'rgba(162, 62, 24, 0.45)');
+            ctx.lineWidth = (isSelected ? 3 : 1.6) * state.zoom;
+            ctx.setLineDash(isSelected ? [] : [4, 4]);
+            ctx.beginPath();
+            rdr.path.forEach((pt, i) => {
+              const p = iso(pt[0], pt[1], 3);
+              if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+            });
+            ctx.stroke();
+            ctx.setLineDash([]);
+          });
+        }
+
+        // 8. Traffic Signals
+        signals.forEach(sig => {
+          const p = iso(sig.wx, sig.wy, 10);
+          const cycle = Math.floor((state.tick / 90 + sig.phase) % 3);
+          ctx.fillStyle = cycle === 0 ? '#146A59' : (cycle === 1 ? '#C3562E' : '#B12D22');
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 3.2 * state.zoom, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        });
+
+        // 9. Merchants & Warehouses
+        if (state.layers.landmarks) {
+          merchants.forEach((m, idx) => {
+            const p = iso(m.wx, m.wy, 8);
+            const isSelected = state.selectedEntity && state.selectedEntity.type === 'merchant' && state.selectedEntity.index === idx;
+            m._screen = p;
+
+            if (isSelected) {
+              ctx.strokeStyle = '#003652';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, 12 * state.zoom, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+
+            ctx.fillStyle = m.color;
+            ctx.beginPath();
+            ctx.rect(p.x - 5.5 * state.zoom, p.y - 5.5 * state.zoom, 11 * state.zoom, 11 * state.zoom);
+            ctx.fill();
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            if (state.layers.labels) {
+              ctx.font = '500 11px "Instrument Sans", sans-serif';
+              ctx.fillStyle = '#1C1C19';
+              ctx.fillText(m.name, p.x + 9 * state.zoom, p.y + 4);
+            }
+          });
+
+          // Customer Destinations
+          destinations.forEach(d => {
+            const p = iso(d.wx, d.wy, 2);
+            ctx.fillStyle = '#41474D';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 3 * state.zoom, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        // 10. Moving Ambient Vehicles
+        vehicles.forEach(v => {
+          const pos = samplePath(v.path, v.t);
+          const p = iso(pos.x, pos.y, 2);
+          ctx.fillStyle = v.type === 'bus' ? '#72787E' : '#ADABA6';
+          ctx.beginPath();
+          ctx.rect(p.x - 3 * state.zoom, p.y - 2 * state.zoom, 6 * state.zoom, 4 * state.zoom);
+          ctx.fill();
+        });
+
+        // 11. Animated Delivery Riders
+        riders.forEach((rdr, idx) => {
+          const pos = samplePath(rdr.path, rdr.t);
+          const p = iso(pos.x, pos.y, 4);
+          rdr._screen = p;
+          const isSelected = state.selectedEntity && state.selectedEntity.type === 'rider' && state.selectedEntity.index === idx;
+
+          if (isSelected) {
+            ctx.strokeStyle = '#003652';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 11 * state.zoom, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Rider pin
+          ctx.fillStyle = rdr.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 5.2 * state.zoom, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          if (state.layers.labels || isSelected) {
+            ctx.font = '600 11px "Source Code Pro", monospace';
+            ctx.fillStyle = '#1C1C19';
+            ctx.fillText(rdr.id, p.x + 8 * state.zoom, p.y + 3);
+          }
+        });
+
+        // 12. Monsoon Weather Overlay (if active)
+        if (state.scenario === 'monsoon') {
+          ctx.strokeStyle = 'rgba(0, 54, 82, 0.16)';
+          ctx.lineWidth = 1;
+          for (let i = 0; i < 45; i++) {
+            const rx = ((i * 97 + state.tick * 7) % canvas.width);
+            const ry = ((i * 53 + state.tick * 13) % canvas.height);
+            ctx.beginPath();
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx - 6, ry + 14);
+            ctx.stroke();
+          }
+        }
+      }
+
+      function stepSimulation() {
+        if (state.running) {
+          state.tick += state.speed;
+          const weatherFactor = state.scenario === 'monsoon' ? 0.65 : 1.0;
+          riders.forEach(r => {
+            r.t = (r.t + r.speed * state.speed * weatherFactor) % 1;
+          });
+          vehicles.forEach(v => {
+            v.t = (v.t + v.speed * state.speed * weatherFactor) % 1;
+          });
+
+          if (state.tick % 60 === 0) {
+            state.minutes = (state.minutes + 1) % 1440;
+            updateClockUI();
+          }
+        }
+        drawCity();
+        requestAnimationFrame(stepSimulation);
+      }
+
+      function updateClockUI() {
+        const hh = String(Math.floor(state.minutes / 60)).padStart(2, '0');
+        const mm = String(state.minutes % 60).padStart(2, '0');
+        const ss = String((state.tick * 3) % 60).padStart(2, '0');
+        document.getElementById('header-clock').textContent = `${hh}:${mm}:${ss} IST`;
+        document.getElementById('timeline-scrubber').value = state.minutes;
+        document.getElementById('timeline-phase').textContent = `${state.minutes >= 1080 ? 'Evening Peak' : 'Daylight Flow'} · ${hh}:${mm}`;
+      }
+
+      function resizeCanvas() {
+        const stage = document.getElementById('map-stage');
+        canvas.width = stage.clientWidth;
+        canvas.height = stage.clientHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Pan & Zoom
+      canvas.addEventListener('mousedown', e => {
+        state.dragging = true;
+        state.lastMouse = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('mouseup', () => { state.dragging = false; });
+      window.addEventListener('mousemove', e => {
+        if (!state.dragging) return;
+        const dx = e.clientX - state.lastMouse.x;
+        const dy = e.clientY - state.lastMouse.y;
+        state.targetCamX += dx;
+        state.targetCamY += dy;
+        state.lastMouse = { x: e.clientX, y: e.clientY };
+      });
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.1 : -0.1;
+        state.targetZoom = Math.max(0.65, Math.min(1.8, state.targetZoom + delta));
+        document.getElementById('zoom-label').textContent = `${Math.round(state.targetZoom * 100)}%`;
+      }, { passive: false });
+
+      // Click-to-Inspect on Canvas
+      canvas.addEventListener('click', e => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+
+        for (let i = 0; i < riders.length; i++) {
+          const s = riders[i]._screen;
+          if (s && Math.hypot(mx - s.x, my - s.y) < 14) {
+            inspectRider(i);
+            return;
+          }
+        }
+        for (let i = 0; i < merchants.length; i++) {
+          const s = merchants[i]._screen;
+          if (s && Math.hypot(mx - s.x, my - s.y) < 16) {
+            inspectMerchant(i);
+            return;
+          }
+        }
+      });
+
+      function inspectRider(idx) {
+        const r = riders[idx];
+        state.selectedEntity = { type: 'rider', index: idx };
+        document.getElementById('inspect-type-tag').textContent = `RIDER · ${r.id}`;
+        document.getElementById('inspect-status-tag').textContent = r.status;
+        document.getElementById('inspect-title').textContent = r.name;
+        document.getElementById('inspect-subtitle').textContent = `${r.corridor} · Active Dispatch`;
+        document.getElementById('inspect-k1-label').textContent = 'Current Speed';
+        document.getElementById('inspect-k1-val').textContent = state.scenario === 'monsoon' ? '18 km/h' : '28 km/h';
+        document.getElementById('inspect-k2-label').textContent = 'Active Load';
+        document.getElementById('inspect-k2-val').textContent = r.load;
+        document.getElementById('inspect-k3-label').textContent = 'Route ETA';
+        document.getElementById('inspect-k3-val').textContent = r.eta;
+        document.getElementById('inspect-k4-label').textContent = 'Corridor';
+        document.getElementById('inspect-k4-val').textContent = r.corridor;
+        document.getElementById('inspect-notes').textContent = `Navigating ${r.corridor} with ${r.load.toLowerCase()}. Live telemetry synced.`;
+        document.getElementById('inspect-action-primary').querySelector('span').textContent = 'Reroute Rider';
+        document.getElementById('inspection-panel').classList.remove('hidden');
+      }
+
+      function inspectMerchant(idx) {
+        const m = merchants[idx];
+        state.selectedEntity = { type: 'merchant', index: idx };
+        document.getElementById('inspect-type-tag').textContent = `${m.type.toUpperCase()} · ${m.zone.toUpperCase()}`;
+        document.getElementById('inspect-status-tag').textContent = 'Active Hub';
+        document.getElementById('inspect-title').textContent = m.name;
+        document.getElementById('inspect-subtitle').textContent = `${m.zone} · Guwahati Sector`;
+        document.getElementById('inspect-k1-label').textContent = 'Prep Queue';
+        document.getElementById('inspect-k1-val').textContent = `${m.queue} Orders`;
+        document.getElementById('inspect-k2-label').textContent = 'Avg Prep';
+        document.getElementById('inspect-k2-val').textContent = m.prep;
+        document.getElementById('inspect-k3-label').textContent = 'Assigned Riders';
+        document.getElementById('inspect-k3-val').textContent = `${m.riders} Active`;
+        document.getElementById('inspect-k4-label').textContent = 'Zone';
+        document.getElementById('inspect-k4-val').textContent = m.zone;
+        document.getElementById('inspect-notes').textContent = `Dispatching orders across ${m.zone} arterial corridors.`;
+        document.getElementById('inspect-action-primary').querySelector('span').textContent = 'Boost Dispatch';
+        document.getElementById('inspection-panel').classList.remove('hidden');
+      }
+
+      document.getElementById('close-inspect-btn').addEventListener('click', () => {
+        document.getElementById('inspection-panel').classList.add('hidden');
+        state.selectedEntity = null;
+      });
+
+      // Operations Panel Item Clicks
+      document.querySelectorAll('[data-inspect-rider]').forEach(btn => {
+        btn.addEventListener('click', () => inspectRider(Number(btn.dataset.inspectRider)));
+      });
+      document.querySelectorAll('[data-inspect-merchant]').forEach(btn => {
+        btn.addEventListener('click', () => inspectMerchant(Number(btn.dataset.inspectMerchant)));
+      });
+
+      // Operations Drawer Toggle
+      const opsPanel = document.getElementById('operations-panel');
+      document.getElementById('toggle-ops-btn').addEventListener('click', () => {
+        opsPanel.classList.toggle('hidden');
+        setTimeout(resizeCanvas, 50);
+      });
+
+      // Operations Tabs
+      const tabs = document.querySelectorAll('.ops-tab');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => {
+            t.setAttribute('aria-selected', 'false');
+            t.classList.remove('border-primary', 'text-primary');
+            t.classList.add('border-transparent', 'text-on-surface-variant');
+            document.getElementById(t.getAttribute('aria-controls')).hidden = true;
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.classList.add('border-primary', 'text-primary');
+          tab.classList.remove('border-transparent', 'text-on-surface-variant');
+          document.getElementById(tab.getAttribute('aria-controls')).hidden = false;
+        });
+      });
+
+      // Scenario Switching
+      const scenarioMetrics = {
+        'baseline': { label: 'Baseline Flow', orders: '142', delta: '+6/m', riders: '38', eta: '18.4', ontime: '94.2%' },
+        'dinner-rush': { label: 'Dinner Rush', orders: '268', delta: '+19/m', riders: '14', eta: '24.6', ontime: '86.5%' },
+        'road-closure': { label: 'GS Rd Closure', orders: '154', delta: '+8/m', riders: '29', eta: '27.2', ontime: '81.0%' },
+        'monsoon': { label: 'Monsoon Squall', orders: '189', delta: '+12/m', riders: '22', eta: '29.8', ontime: '78.4%' },
+        'rider-shortage': { label: 'Rider Shortage', orders: '164', delta: '+9/m', riders: '6', eta: '26.1', ontime: '83.7%' }
+      };
+
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.scenario = btn.dataset.scenario;
+          document.querySelectorAll('.scenario-btn').forEach(b => {
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('bg-surface-container-low', 'text-on-surface');
+          });
+          btn.classList.add('bg-primary', 'text-on-primary');
+          btn.classList.remove('bg-surface-container-low', 'text-on-surface');
+
+          const m = scenarioMetrics[state.scenario];
+          document.getElementById('header-scenario-label').textContent = m.label;
+          document.getElementById('metric-orders').textContent = m.orders;
+          document.getElementById('metric-orders-delta').textContent = m.delta;
+          document.getElementById('metric-riders').textContent = m.riders;
+          document.getElementById('metric-eta').textContent = m.eta;
+          document.getElementById('metric-ontime').textContent = m.ontime;
+        });
+      });
+
+      // Layer Toggles
+      document.querySelectorAll('.layer-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.layer;
+          state.layers[key] = !state.layers[key];
+          if (state.layers[key]) {
+            btn.classList.add('bg-primary', 'text-on-primary');
+            btn.classList.remove('bg-surface-container-low', 'text-on-surface', 'border', 'border-outline-variant');
+          } else {
+            btn.classList.remove('bg-primary', 'text-on-primary');
+            btn.classList.add('bg-surface-container-low', 'text-on-surface', 'border', 'border-outline-variant');
+          }
+        });
+      });
+
+      // Camera Presets & Zoom
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.cam-btn').forEach(b => {
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('bg-surface-container-low', 'text-on-surface');
+          });
+          btn.classList.add('bg-primary', 'text-on-primary');
+          btn.classList.remove('bg-surface-container-low', 'text-on-surface');
+          if (btn.dataset.cam === 'iso') { state.targetCamX = 0; state.targetCamY = 20; state.targetZoom = 1.0; }
+          if (btn.dataset.cam === 'river') { state.targetCamX = 40; state.targetCamY = 120; state.targetZoom = 1.25; }
+          if (btn.dataset.cam === 'flyover') { state.targetCamX = -30; state.targetCamY = -20; state.targetZoom = 1.35; }
+          document.getElementById('zoom-label').textContent = `${Math.round(state.targetZoom * 100)}%`;
+        });
+      });
+
+      document.getElementById('zoom-in-btn').addEventListener('click', () => {
+        state.targetZoom = Math.min(1.8, state.targetZoom + 0.15);
+        document.getElementById('zoom-label').textContent = `${Math.round(state.targetZoom * 100)}%`;
+      });
+      document.getElementById('zoom-out-btn').addEventListener('click', () => {
+        state.targetZoom = Math.max(0.65, state.targetZoom - 0.15);
+        document.getElementById('zoom-label').textContent = `${Math.round(state.targetZoom * 100)}%`;
+      });
+
+      // Timeline Playback Controls
+      document.getElementById('play-pause-btn').addEventListener('click', () => {
+        state.running = !state.running;
+        document.getElementById('play-pause-icon').textContent = state.running ? 'pause' : 'play_arrow';
+      });
+      document.getElementById('reset-sim-btn').addEventListener('click', () => {
+        state.minutes = 1182;
+        state.tick = 0;
+        updateClockUI();
+      });
+      document.getElementById('timeline-scrubber').addEventListener('input', e => {
+        state.minutes = Number(e.target.value);
+        updateClockUI();
+      });
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.speed = Number(btn.dataset.speed);
+          document.querySelectorAll('.speed-btn').forEach(b => {
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('bg-surface-container-low', 'text-on-surface');
+          });
+          btn.classList.add('bg-primary', 'text-on-primary');
+          btn.classList.remove('bg-surface-container-low', 'text-on-surface');
+        });
+      });
+
+      requestAnimationFrame(stepSimulation);
+    })();
+  </script>
+
+
+</body></html>
